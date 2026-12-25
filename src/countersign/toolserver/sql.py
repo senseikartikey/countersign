@@ -75,5 +75,7 @@ def query(warehouse: Path, sql: str) -> Result:
         con.close()
     shown = rows[:MAX_ROWS]
     # Order-independent, so a replay matches even when the query has no ORDER BY.
-    digest = hashlib.sha256(repr((columns, sorted(map(repr, shown)))).encode()).hexdigest()[:16]
+    # Rounded, because adding decimals in parallel can change the last digits.
+    steady = sorted(repr([f"{v:.9g}" if isinstance(v, float) else v for v in r]) for r in shown)
+    digest = hashlib.sha256(repr((columns, steady)).encode()).hexdigest()[:16]
     return Result(columns, shown, len(rows) > MAX_ROWS, digest)

@@ -17,8 +17,9 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 from ..runner.dbt import RunResult, run_dbt
-from ..simulator.bronze import CONTROL_TOTALS, open_warehouse, write_bronze
+from ..simulator.bronze import CONTROL_TOTALS, write_bronze
 from ..simulator.world import DEFAULT_START, WorldConfig, simulate
+from ..warehouse import open_warehouse
 from .faults import FAULTS
 
 PIPELINE = Path(__file__).resolve().parents[3] / "pipeline"

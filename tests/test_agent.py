@@ -86,6 +86,41 @@ def test_file_paths_do_not_reveal_the_fault(built, bench_root):
     assert "timezone_hardcoded" not in step["calls"][0]["result"]
 
 
+# --- what the agent can do ---
+
+
+def test_every_tool_works_when_used_as_described(box):
+    compare = {"table": "silver.int_encounters", "column": "disposition_code", "date_column": "service_date",
+               "split_date": "2026-04-20", "facility_code": "RVG"}  # fmt: skip
+    path = "models/gold/fct_ed_daily.sql"
+    steps = [
+        ("list_tables", {}),
+        *(
+            ("describe_table", {"table": t})
+            for t in ("bronze.raw_ed_events", "silver.int_encounters", "gold.fct_ed_daily")
+        ),
+        ("run_sql", {"sql": "SELECT count(*) AS n FROM silver.int_encounters"}),
+        ("compare_periods", compare),
+        ("list_files", {}),
+        ("read_file", {"path": path}),
+        ("code_history", {}),
+        ("edit_file", {"path": path, "old_text": "length_of_stay_min, 0.9", "new_text": "length_of_stay_min, 0.5"}),
+        ("test_patch", {}),
+        ("run_sql", {"sql": "SELECT count(*) AS n FROM silver.int_encounters", "database": "patched"}),
+        ("undo_edits", {}),
+        ("submit", {"outcome": "escalate", "root_cause": "none", "explanation": "x", "evidence": ["q1"]}),
+    ]
+    assert {name for name, _ in steps} == set(Toolbox.NAMES)
+    t = go(box, steps)
+    results = [(c["tool"], c["result"]) for s in t.steps for c in s["calls"]]
+    assert t.ended == "submitted", results[-1]
+    assert not [r for r in results if "ERROR" in r[1].upper()[:40]]
+    assert "acuity_code: VARCHAR" in results[1][1]
+    assert (
+        "All dbt tests pass" in dict(results)["test_patch"] and "p90_length_of_stay_min" in dict(results)["test_patch"]
+    )
+
+
 # --- what the agent cannot do ---
 
 
@@ -120,6 +155,11 @@ def test_a_broken_edit_is_reported_as_a_failed_build(box):
     with pytest.raises(ToolError, match="have not been built"):
         box.run_sql("SELECT 1")
         box.submit("patch", "x", "because", ["q1"])
+
+
+def test_a_failed_test_is_named(box):
+    box.edit_file("models/silver/dim_payer.sql", "payer_group,", "upper(payer_group) as payer_group,")
+    assert "accepted_values_dim_payer" in box.test_patch()
 
 
 def test_submit_demands_real_evidence_and_a_tested_patch(box):

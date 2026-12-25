@@ -54,3 +54,15 @@ class Proposal(_Message):
     evidence: list[dict]
     patch: str
     base_commit: str
+
+
+@dataclass(frozen=True)
+class Verdict(_Message):
+    SCHEMA = "verdict"
+    incident_id: str
+    result: str
+    checks: list[dict]
+    base_commit: str
+    patch_sha256: str
+    data_sha256: str
+    verifier_version: str

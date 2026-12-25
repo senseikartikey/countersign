@@ -9,7 +9,7 @@ from pathlib import Path
 
 import duckdb
 
-from ..simulator.bronze import STORAGE_VERSION
+from ..warehouse import STORAGE_VERSION
 from .nessie import Nessie
 
 

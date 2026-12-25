@@ -13,7 +13,7 @@ from pathlib import Path
 from statistics import median
 
 from ..contracts import Incident
-from ..simulator.bronze import open_warehouse
+from ..warehouse import open_warehouse
 
 METRICS = (
     "arrivals",

@@ -36,3 +36,10 @@ def test_the_agent_can_reach_only_the_contracts_and_itself():
     for path in (SRC / "agent").rglob("*.py"):
         ours = {i for i in imports(path) if i.startswith("countersign.")}
         assert all(i.startswith(("countersign.contracts", "countersign.agent")) for i in ours), path.name
+
+
+def test_the_verifier_shares_nothing_with_the_agent_or_the_benchmark():
+    for path in (SRC / "verifier").rglob("*.py"):
+        assert not any(
+            i.startswith(("countersign.bench", "countersign.agent", "countersign.simulator")) for i in imports(path)
+        )

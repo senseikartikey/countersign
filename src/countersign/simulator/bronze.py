@@ -4,13 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import duckdb
 import pyarrow as pa
 
+from ..warehouse import open_warehouse
 from .world import World
-
-# dbt bundles an older DuckDB than ours (ADR 0001), so files are written in a format it can read.
-STORAGE_VERSION = "v1.5.0"
 
 DDL = """
 CREATE SCHEMA IF NOT EXISTS bronze;
@@ -39,15 +36,6 @@ SELECT facility_code, batch_date, 'payer', coalesce(payer_code, '(blank)'), coun
 FROM sent WHERE event_type = 'ARRIVAL' GROUP BY ALL
 ORDER BY ALL
 """
-
-
-def open_warehouse(path: Path, read_only: bool = False) -> duckdb.DuckDBPyConnection:
-    """Open a warehouse file with its schemas on the default path."""
-    con = duckdb.connect()
-    mode = "READ_ONLY" if read_only else f"STORAGE_VERSION '{STORAGE_VERSION}'"
-    con.execute(f"ATTACH '{path}' AS wh ({mode})")
-    con.execute("USE wh")
-    return con
 
 
 def _insert(con, table: str, rows: list[tuple]) -> None:

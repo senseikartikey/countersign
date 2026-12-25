@@ -10,6 +10,7 @@ dependencies = [
   "numpy>=2.1",
   "pyarrow>=18",
   "requests>=2.32",
+  "sqlglot>=27",
 ]
 
 [dependency-groups]

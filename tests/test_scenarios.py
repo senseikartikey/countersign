@@ -7,7 +7,7 @@ import pytest
 from countersign.bench.faults import FAULTS
 from countersign.bench.grader import compare_gold
 from countersign.runner.dbt import run_dbt
-from countersign.simulator.bronze import open_warehouse
+from countersign.warehouse import open_warehouse
 
 pytestmark = pytest.mark.docker
 

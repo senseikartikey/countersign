@@ -59,7 +59,7 @@ class Toolbox:
         """Show a table's columns and types, and three example rows. Use the full name, such as silver.int_encounters."""
         if not re.fullmatch(r"\w+\.\w+", table):
             raise ToolError("use the full name, such as gold.fct_ed_daily")
-        cols = self._query(self.original, f"SELECT column_name, data_type FROM (DESCRIBE {table})")
+        cols = self._query(self.original, f"SELECT column_name, column_type FROM (DESCRIBE {table})")
         rows = self._query(self.original, f"SELECT * FROM {table} LIMIT 3")
         return "\n".join(f"{c}: {t}" for c, t in cols.rows) + "\n\nExamples:\n" + rows.as_text()
 
@@ -176,7 +176,8 @@ class Toolbox:
         result = run_dbt(self.project, candidate)
         if not result.built:
             candidate.unlink()
-            return "BUILD FAILED\n" + result.log[-2500:]
+            # A failed test on an early table also makes dbt skip everything after it.
+            return f"BUILD FAILED. Failed or skipped: {', '.join(result.failures)}\n{result.log[-2500:]}"
         candidate.replace(self.patched)
         self._tested = diff
         status = "Build succeeded. All dbt tests pass." if result.ok else f"Tests failed: {', '.join(result.failures)}"
