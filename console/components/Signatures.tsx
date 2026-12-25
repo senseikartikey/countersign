@@ -12,8 +12,8 @@ function Scribble({ fresh }: { fresh: boolean }) {
 export function Signatures({ items, compact = false, fresh = false }: { items: Signature[]; compact?: boolean; fresh?: boolean }) {
   return (
     <ol className={`signs${compact ? " compact" : ""}`}>
-      {items.map((s, i) => {
-        const person = i === 2 && s.mark === "signed";
+      {items.map((s) => {
+        const person = s.role === "Approved by" && s.mark === "signed";
         return (
           <li key={s.role} className={`sign ${s.mark}`}>
             <div className="line">{person ? <Scribble fresh={fresh} /> : <span className="who">{s.name}</span>}</div>

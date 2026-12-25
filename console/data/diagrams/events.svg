@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 40 1042 290" width="1042" height="290" aria-hidden="true">
+<defs>
+<marker id="events-arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+<polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default"/>
+</marker>
+<marker id="events-arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+<polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis"/>
+</marker>
+<marker id="events-arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+<polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security"/>
+</marker>
+<marker id="events-arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+<polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed"/>
+</marker>
+<marker id="events-edge-port-default" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+<circle cx="3" cy="3" r="2.4" class="m-default"/>
+</marker>
+<marker id="events-edge-port-emphasis" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+<circle cx="3" cy="3" r="2.4" class="m-emphasis"/>
+</marker>
+<marker id="events-edge-port-security" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+<circle cx="3" cy="3" r="2.4" class="m-security"/>
+</marker>
+<marker id="events-edge-port-dashed" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+<circle cx="3" cy="3" r="2.4" class="m-dashed"/>
+</marker>
+</defs>
+<rect x="30" y="46" width="140" height="278" rx="10" class="c-lane" stroke-width="1"/>
+<text x="100" y="68" class="t-heading" font-size="11" font-weight="600" text-anchor="middle">01 / Send</text>
+<rect x="247" y="46" width="140" height="278" rx="10" class="c-lane" stroke-width="1"/>
+<text x="317" y="68" class="t-heading" font-size="11" font-weight="600" text-anchor="middle">02 / Queue</text>
+<rect x="464" y="46" width="140" height="278" rx="10" class="c-lane" stroke-width="1"/>
+<text x="534" y="68" class="t-heading" font-size="11" font-weight="600" text-anchor="middle">03 / Check</text>
+<rect x="692" y="46" width="140" height="278" rx="10" class="c-lane" stroke-width="1"/>
+<text x="762" y="68" class="t-heading" font-size="11" font-weight="600" text-anchor="middle">04 / Wait</text>
+<rect x="914" y="46" width="140" height="278" rx="10" class="c-lane" stroke-width="1"/>
+<text x="984" y="68" class="t-heading" font-size="11" font-weight="600" text-anchor="middle">05 / Publish</text>
+<path data-edge-from="hospitals" data-edge-to="kafka" d="M 156 157 L 261 157" class="a-emphasis" style="--step: 0;" stroke-width="1.8" marker-start="url(#events-edge-port-emphasis)" marker-end="url(#events-arrowhead-emphasis)"/>
+<path data-edge-from="kafka" data-edge-to="ingest" d="M 373 157 L 478 157" class="a-emphasis" style="--step: 1;" stroke-width="1.8" marker-start="url(#events-edge-port-emphasis)" marker-end="url(#events-arrowhead-emphasis)"/>
+<path data-edge-from="ingest" data-edge-to="landing" d="M 590 157 L 706 157" class="a-emphasis" style="--step: 2;" stroke-width="1.8" marker-start="url(#events-edge-port-emphasis)" marker-end="url(#events-arrowhead-emphasis)"/>
+<path data-edge-from="landing" data-edge-to="run" d="M 818 157 L 928 157" class="a-emphasis" style="--step: 3;" stroke-width="1.8" marker-start="url(#events-edge-port-emphasis)" marker-end="url(#events-arrowhead-emphasis)"/>
+<path data-edge-from="ingest" data-edge-to="dead" d="M 534 186 L 534 242" class="a-security" style="--step: 4;" stroke-width="1.4" marker-start="url(#events-edge-port-security)" marker-end="url(#events-arrowhead-security)"/>
+<path data-edge-from="run" data-edge-to="main" d="M 984 186 L 984 242" class="a-emphasis" style="--step: 5;" stroke-width="1.8" marker-start="url(#events-edge-port-emphasis)" marker-end="url(#events-arrowhead-emphasis)"/>
+<g id="events-node-hospitals" data-node-id="hospitals" aria-label="Focus Hospitals, three, simulated, 01 / Send" aria-pressed="false">
+<title>Hospitals · three, simulated · 01 / Send</title>
+<rect x="44" y="128" width="112" height="58" rx="6" class="c-mask"/>
+<rect x="44" y="128" width="112" height="58" rx="6" class="c-external" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+<g><g aria-hidden="true" class="semantic-sigil s-external" transform="translate(53 142.5) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+<path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+</g></g>
+<text x="73" y="152.5" class="t-primary" font-size="12.5" font-weight="600" text-anchor="start">Hospitals</text>
+<text x="50" y="169" class="t-muted" font-size="9.5" text-anchor="start">three, simulated</text>
+</g>
+<g id="events-node-kafka" data-node-id="kafka" aria-label="Focus ed.events, Kafka topic, 02 / Queue" aria-pressed="false">
+<title>ed.events · Kafka topic · 02 / Queue · by visit</title>
+<rect x="261" y="128" width="112" height="58" rx="6" class="c-mask"/>
+<rect x="261" y="128" width="112" height="58" rx="6" class="c-messagebus" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-messagebus" transform="translate(270 151) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
+<circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
+<circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
+<circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
+</g>
+<text x="290" y="145" class="t-primary" font-size="11.5" font-weight="600" text-anchor="start">ed.events</text>
+<text x="290" y="161.5" class="t-muted" font-size="9" text-anchor="start">Kafka topic</text>
+<text x="290" y="175" class="t-messagebus" font-size="7" text-anchor="start">by visit</text>
+</g>
+<g id="events-node-ingest" data-node-id="ingest" aria-label="Focus Ingest, contract check, 03 / Check" aria-pressed="false">
+<title>Ingest · contract check · 03 / Check · at least once</title>
+<rect x="478" y="128" width="112" height="58" rx="6" class="c-mask"/>
+<rect x="478" y="128" width="112" height="58" rx="6" class="c-backend" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(487 151) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+</g>
+<text x="507" y="145" class="t-primary" font-size="11.5" font-weight="600" text-anchor="start">Ingest</text>
+<text x="507" y="161.5" class="t-muted" font-size="9" text-anchor="start">contract check</text>
+<text x="507" y="175" class="t-backend" font-size="7" text-anchor="start">at least once</text>
+</g>
+<g id="events-node-landing" data-node-id="landing" aria-label="Focus landing, its own branch, 04 / Wait" aria-pressed="false">
+<title>landing · its own branch · 04 / Wait</title>
+<rect x="706" y="128" width="112" height="58" rx="6" class="c-mask"/>
+<rect x="706" y="128" width="112" height="58" rx="6" class="c-database" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+<g><g aria-hidden="true" class="semantic-sigil s-database" transform="translate(715 142.5) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<ellipse cx="8" cy="4" rx="5" ry="2"/>
+<path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+</g></g>
+<text x="735" y="152.5" class="t-primary" font-size="12.5" font-weight="600" text-anchor="start">landing</text>
+<text x="712" y="169" class="t-muted" font-size="9.5" text-anchor="start">its own branch</text>
+</g>
+<g id="events-node-run" data-node-id="run" aria-label="Focus Pipeline run, holds the lock, 05 / Publish" aria-pressed="false">
+<title>Pipeline run · holds the lock · 05 / Publish · one commit</title>
+<rect x="928" y="128" width="112" height="58" rx="6" class="c-mask"/>
+<rect x="928" y="128" width="112" height="58" rx="6" class="c-backend" style="--step: 4; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(937 151) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+</g>
+<text x="957" y="145" class="t-primary" font-size="10.5" font-weight="600" text-anchor="start">Pipeline run</text>
+<text x="957" y="161.5" class="t-muted" font-size="9" text-anchor="start">holds the lock</text>
+<text x="957" y="175" class="t-backend" font-size="7" text-anchor="start">one commit</text>
+</g>
+<g id="events-node-dead" data-node-id="dead" aria-label="Focus Dead letters, kept as it came, 03 / Check" aria-pressed="false">
+<title>Dead letters · kept as it came · 03 / Check · with a reason</title>
+<rect x="478" y="242" width="112" height="58" rx="6" class="c-mask"/>
+<rect x="478" y="242" width="112" height="58" rx="6" class="c-messagebus" style="--step: 5; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+<g><g aria-hidden="true" class="semantic-sigil s-messagebus" transform="translate(487 249) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
+<circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
+<circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
+<circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
+</g></g>
+<text x="507" y="259" class="t-primary" font-size="10.5" font-weight="600" text-anchor="start">Dead letters</text>
+<text x="484" y="275.5" class="t-muted" font-size="9" text-anchor="start">kept as it came</text>
+<text x="484" y="289" class="t-messagebus" font-size="7" text-anchor="start">with a reason</text>
+</g>
+<g id="events-node-main" data-node-id="main" aria-label="Focus main, events and report, 05 / Publish" aria-pressed="false">
+<title>main · events and report · 05 / Publish</title>
+<rect x="928" y="242" width="112" height="58" rx="6" class="c-mask"/>
+<rect x="928" y="242" width="112" height="58" rx="6" class="c-database" style="--step: 6; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+<g><g aria-hidden="true" class="semantic-sigil s-database" transform="translate(937 256.5) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<ellipse cx="8" cy="4" rx="5" ry="2"/>
+<path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+</g></g>
+<text x="957" y="266.5" class="t-primary" font-size="12.5" font-weight="600" text-anchor="start">main</text>
+<text x="934" y="283" class="t-muted" font-size="9.5" text-anchor="start">events and report</text>
+</g>
+<g data-edge-from="hospitals" data-edge-to="kafka" style="--archify-read-clip:inset(0px 9.5px 11px round 8px) fill-box">
+<rect x="178" y="125" width="61" height="27" rx="13.5" class="c-mask c-pill c-pill-emphasis" style="--archify-pill-x:178px;--archify-pill-y:125px;--archify-pill-w:61px;--archify-pill-h:27px;--archify-read-dx:9.5px;--archify-read-dh:11px"/>
+<text x="208.5" y="136" class="t-edge-emphasis" font-size="8" text-anchor="middle">events</text>
+<text x="208.5" y="147" class="t-dim" font-size="7" text-anchor="middle">may repeat</text>
+</g>
+<g data-edge-from="kafka" data-edge-to="ingest" style="--archify-read-clip:inset(0px 6.5px 11px round 8px) fill-box">
+<rect x="395" y="125" width="61" height="27" rx="13.5" class="c-mask c-pill c-pill-emphasis" style="--archify-pill-x:395px;--archify-pill-y:125px;--archify-pill-w:61px;--archify-pill-h:27px;--archify-read-dx:6.5px;--archify-read-dh:11px"/>
+<text x="425.5" y="136" class="t-edge-emphasis" font-size="8" text-anchor="middle">batches</text>
+<text x="425.5" y="147" class="t-dim" font-size="7" text-anchor="middle">replayable</text>
+</g>
+<g data-edge-from="ingest" data-edge-to="landing" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+<rect x="612" y="125" width="72" height="27" rx="13.5" class="c-mask c-pill c-pill-emphasis" style="--archify-pill-x:612px;--archify-pill-y:125px;--archify-pill-w:72px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+<text x="648" y="136" class="t-edge-emphasis" font-size="8" text-anchor="middle">good events</text>
+<text x="648" y="147" class="t-dim" font-size="7" text-anchor="middle">one commit</text>
+</g>
+<g data-edge-from="landing" data-edge-to="run" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+<rect x="840" y="125" width="66" height="27" rx="13.5" class="c-mask c-pill c-pill-emphasis" style="--archify-pill-x:840px;--archify-pill-y:125px;--archify-pill-w:66px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+<text x="873" y="136" class="t-edge-emphasis" font-size="8" text-anchor="middle">new events</text>
+<text x="873" y="147" class="t-dim" font-size="7" text-anchor="middle">under lock</text>
+</g>
+<g data-edge-from="ingest" data-edge-to="dead" style="--archify-read-clip:inset(0px 0px 11px round 8px) fill-box">
+<rect x="504" y="197.5" width="60" height="27" rx="13.5" class="c-mask c-pill c-pill-security" style="--archify-pill-x:504px;--archify-pill-y:197.5px;--archify-pill-w:60px;--archify-pill-h:27px;--archify-read-dx:0px;--archify-read-dh:11px"/>
+<text x="534" y="208.5" class="t-edge-security" font-size="8" text-anchor="middle">malformed</text>
+<text x="534" y="219.5" class="t-dim" font-size="7" text-anchor="middle">refused</text>
+</g>
+<g data-edge-from="run" data-edge-to="main" style="--archify-read-clip:inset(0px 19.3px 11px round 8px) fill-box">
+<rect x="943.7" y="197.5" width="80.6" height="27" rx="13.5" class="c-mask c-pill c-pill-emphasis" style="--archify-pill-x:943.7px;--archify-pill-y:197.5px;--archify-pill-w:80.6px;--archify-pill-h:27px;--archify-read-dx:19.3px;--archify-read-dh:11px"/>
+<text x="984" y="208.5" class="t-edge-emphasis" font-size="8" text-anchor="middle">tables</text>
+<text x="984" y="219.5" class="t-dim" font-size="7" text-anchor="middle">all tests pass</text>
+</g>
+</svg>

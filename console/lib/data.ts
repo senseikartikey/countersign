@@ -12,3 +12,20 @@ export const agents = () => read<AgentRow[]>("agents.json");
 export const caseIds = () => readdirSync(join(DATA, "replays")).map((f) => f.replace(".json", "")).sort();
 export const replay = (id: string) => read<Replay>(join("replays", `${id}.json`));
 export const replays = () => caseIds().map(replay);
+
+/** Drawings made by diagrams/build.mjs. They are ours, so they may go into the page as they are. */
+export const diagram = (name: string) => readFileSync(join(DATA, "diagrams", `${name}.svg`), "utf8");
+
+/** The case that the home page walks through: one wrong report, one right patch, every check held. */
+export function featured() {
+  const r = replays().find((c) => c.answer.title === "Two payer records are valid at once" && c.answer.right && c.packet.verdicts[0]?.body.result === "PASS");
+  if (!r) throw new Error("The home page needs the recorded case of the doubled payer record.");
+  return r;
+}
+
+/** A quote is only allowed on the site if the recording really contains it. Returns the step it comes from. */
+export function quoted(r: Replay, words: string): number {
+  const at = r.transcripts["1"]!.steps.findIndex((s) => s.thinking.includes(words) || s.text.includes(words));
+  if (at < 0) throw new Error(`Not in the recording: ${words}`);
+  return at + 1;
+}

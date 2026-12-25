@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useLive } from "@/lib/live";
 import type { Details, Outcome, Transcript, Verdict } from "@/lib/types";
 import { FINAL, STATES, headline, signatures } from "@/lib/words";
+import { Head } from "../Head";
 import { Signatures } from "../Signatures";
 import { Attempts } from "../Stages";
 
@@ -30,18 +31,17 @@ export function LiveIncident({ id, person }: Props) {
   const tries = data?.packet.proposals.length ?? 0;
   // An attempt that ran out of budget leaves a transcript but no proposal.
   const transcripts = useTranscripts(id, state === "ESCALATED" || state === "FAILED" ? Math.min(tries + 1, 2) : tries);
-  if (!data) return <p className={problem ? "error" : "muted"} role="status">{problem || "Loading"}</p>;
+  if (!data) return <p className={`wrap page-body ${problem ? "error" : "muted"}`} role="status">{problem || "Loading"}</p>;
   const { incident, packet, awaiting } = data;
   const verdict = packet.verdicts.at(-1);
 
   return (
     <>
-      <p className="small" style={{ marginBottom: 14 }}><Link href="/console">All incidents</Link></p>
-      <h1 className="page">{headline(incident.symptom)}</h1>
-      <blockquote className="quote" style={{ margin: "20px 0 0" }}>{incident.symptom.summary}</blockquote>
-      {problem && <p className="error" role="status" style={{ marginTop: 20 }}>{problem}</p>}
-      <section style={{ marginTop: 44 }}>
-        <p className="lede" role="status" style={{ marginBottom: 8 }}>
+      <Head title={headline(incident.symptom)}><p>{incident.symptom.summary}</p><p className="small"><Link href="/console">All incidents</Link></p></Head>
+      <div className="wrap page-body sheets">
+      {problem && <p className="error" role="status">{problem}</p>}
+      <section className="copy stage">
+        <p className="lede" role="status">
           {STATES[incident.state]}{incident.detail && FINAL.includes(incident.state) ? `: ${incident.detail}` : ""}
         </p>
         <Signatures items={signatures(incident.state, packet)} />
@@ -50,7 +50,7 @@ export function LiveIncident({ id, person }: Props) {
       {state === "AWAITING_APPROVAL" && awaiting && verdict?.binding === awaiting && (
         <Decide key={awaiting} id={id} binding={awaiting} result={verdict.body.result} outcome={packet.proposals.at(-1)!.body.outcome} person={person} done={refresh} />
       )}
-      <section className="stage gap">
+      <section className="copy stage">
         <h2>Record</h2>
         <ol className="timeline">
           {packet.timeline.map((e) => (
@@ -61,6 +61,7 @@ export function LiveIncident({ id, person }: Props) {
           ))}
         </ol>
       </section>
+      </div>
     </>
   );
 }
@@ -94,7 +95,7 @@ function Decide({ id, binding, result, outcome, person, done }: { id: string; bi
   };
 
   return (
-    <section className="stage gap">
+    <section className="copy person stage">
       <h2>Your decision</h2>
       <p className="lede">{result === "INCONCLUSIVE" && "The verifier could not settle this, so check it yourself first. "}{APPROVING[outcome]}</p>
       {person.canDecide ? (

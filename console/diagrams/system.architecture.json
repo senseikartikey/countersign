@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Who may touch what",
+    "locale": "en",
+    "output": "system.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "detector",
+      "type": "backend",
+      "label": "Detector",
+      "sublabel": "Sees the symptom",
+      "detail": "Compares the report with its own past and with each hospital's daily counts. It never names a cause."
+    },
+    {
+      "id": "control",
+      "type": "backend",
+      "label": "Control plane",
+      "sublabel": "Java, Temporal",
+      "detail": "Decides what happens next. The only service that merges a repair."
+    },
+    {
+      "id": "records",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "Decisions, audit log",
+      "detail": "The application may add audit events. It cannot change or delete them."
+    },
+    {
+      "id": "agent",
+      "type": "cloud",
+      "label": "Agent",
+      "sublabel": "Local AI model",
+      "detail": "One loop, eleven tools, a private copy of the data. No password."
+    },
+    {
+      "id": "verifier",
+      "type": "security",
+      "label": "Verifier",
+      "sublabel": "No AI, ten checks",
+      "detail": "Takes only the patch, applies it to a clean copy, and rebuilds everything."
+    },
+    {
+      "id": "sandbox",
+      "type": "backend",
+      "label": "dbt sandbox",
+      "sublabel": "No network",
+      "detail": "Runs the patched pipeline in a container with nothing to reach and nothing to steal."
+    },
+    {
+      "id": "person",
+      "type": "external",
+      "label": "A person",
+      "sublabel": "Approves or refuses",
+      "detail": "Sees the patch, the numbers before and after, and every check."
+    },
+    {
+      "id": "main",
+      "type": "database",
+      "label": "main",
+      "sublabel": "Code and data",
+      "detail": "Code in git, tables in Apache Iceberg. What the hospitals' report is made from."
+    }
+  ],
+  "connections": [
+    {
+      "id": "open",
+      "from": "detector",
+      "to": "control",
+      "label": "Symptom",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ask",
+      "from": "control",
+      "to": "agent",
+      "label": "Investigate"
+    },
+    {
+      "id": "prove",
+      "from": "control",
+      "to": "verifier",
+      "label": "Prove patch",
+      "variant": "emphasis"
+    },
+    {
+      "id": "build",
+      "from": "verifier",
+      "to": "sandbox",
+      "label": "Rebuild"
+    },
+    {
+      "id": "try",
+      "from": "agent",
+      "to": "sandbox",
+      "label": "Test a copy"
+    },
+    {
+      "id": "decide",
+      "from": "person",
+      "to": "control",
+      "label": "Decision",
+      "variant": "emphasis"
+    },
+    {
+      "id": "store",
+      "from": "control",
+      "to": "records",
+      "label": "Record"
+    },
+    {
+      "id": "merge",
+      "from": "control",
+      "to": "main",
+      "label": "Merge both",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "No line from the agent to main",
+      "items": [
+        "The agent proposes. It has no way to publish.",
+        "Its worker process is trusted code, and the local catalog has no login: see the threat model."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "The verifier trusts nothing it is told",
+      "items": [
+        "It ignores what the agent built.",
+        "It runs the agent's quoted queries again."
+      ]
+    }
+  ]
+}

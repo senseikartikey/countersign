@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 66 836 548" width="836" height="548" aria-hidden="true">
+<defs>
+<marker id="merge-arrowhead" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="13" markerHeight="9.1" refX="9" refY="3.5" orient="auto">
+<polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-default"/>
+</marker>
+<marker id="merge-arrowhead-emphasis" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="13" markerHeight="9.1" refX="9" refY="3.5" orient="auto">
+<polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-emphasis"/>
+</marker>
+<marker id="merge-arrowhead-security" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="13" markerHeight="9.1" refX="9" refY="3.5" orient="auto">
+<polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-security"/>
+</marker>
+<marker id="merge-arrowhead-dashed" markerUnits="userSpaceOnUse" viewBox="0 0 10 7" markerWidth="13" markerHeight="9.1" refX="9" refY="3.5" orient="auto">
+<polygon points="9 3.5, 4.06 0.17, 3.55 0.06, 3.11 0.35, 3.01 0.86, 3.3 1.29, 6.57 3.5, 3.3 5.71, 3.01 6.14, 3.11 6.65, 3.55 6.94, 4.06 6.83" class="m-dashed"/>
+</marker>
+<marker id="merge-edge-port-default" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+<circle cx="3" cy="3" r="2.4" class="m-default"/>
+</marker>
+<marker id="merge-edge-port-emphasis" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+<circle cx="3" cy="3" r="2.4" class="m-emphasis"/>
+</marker>
+<marker id="merge-edge-port-security" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+<circle cx="3" cy="3" r="2.4" class="m-security"/>
+</marker>
+<marker id="merge-edge-port-dashed" markerUnits="userSpaceOnUse" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+<circle cx="3" cy="3" r="2.4" class="m-dashed"/>
+</marker>
+</defs>
+<path d="M 116.5 142 L 116.5 608" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+<path d="M 258.3 142 L 258.3 608" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+<path d="M 400.1 142 L 400.1 608" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+<path d="M 541.9000000000001 142 L 541.9000000000001 608" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+<path d="M 683.7 142 L 683.7 608" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+<path d="M 825.5 142 L 825.5 608" class="a-default" stroke-width="0.8" stroke-dasharray="3,7"/>
+<g data-edge-from="person" data-edge-to="control">
+<g>
+<rect x="125.30000000000001" y="160" width="124.19999999999999" height="14" rx="3" class="c-mask"/>
+<text x="187.4" y="170" class="t-edge-emphasis" font-size="11" text-anchor="middle">approve this hash</text>
+</g>
+<path d="M 123.5 180 L 251.3 180" class="a-emphasis" style="--step: 0;" stroke-width="1.8" stroke-linecap="round" marker-start="url(#merge-edge-port-emphasis)" marker-end="url(#merge-arrowhead-emphasis)"/>
+</g>
+<g data-edge-from="control" data-edge-to="db">
+<g>
+<rect x="267.1" y="202" width="124.19999999999999" height="14" rx="3" class="c-mask"/>
+<text x="329.20000000000005" y="212" class="t-muted" font-size="11" text-anchor="middle">save the decision</text>
+</g>
+<path d="M 265.3 222 L 393.1 222" class="a-default" style="--step: 1;" stroke-width="1.4" stroke-linecap="round" marker-start="url(#merge-edge-port-default)" marker-end="url(#merge-arrowhead)"/>
+</g>
+<g data-edge-from="control" data-edge-to="db">
+<g>
+<rect x="283.6" y="244" width="91.19999999999999" height="14" rx="3" class="c-mask"/>
+<text x="329.20000000000005" y="254" class="t-muted" font-size="11" text-anchor="middle">read it back</text>
+</g>
+<path d="M 265.3 264 L 393.1 264" class="a-default" style="--step: 2;" stroke-width="1.4" stroke-linecap="round" marker-start="url(#merge-edge-port-default)" marker-end="url(#merge-arrowhead)"/>
+</g>
+<g data-edge-from="control" data-edge-to="db">
+<g>
+<rect x="280.30000000000007" y="286" width="97.8" height="14" rx="3" class="c-mask"/>
+<text x="329.20000000000005" y="296" class="t-muted" font-size="11" text-anchor="middle">take the lock</text>
+</g>
+<path d="M 265.3 306 L 393.1 306" class="a-default" style="--step: 3;" stroke-width="1.4" stroke-linecap="round" marker-start="url(#merge-edge-port-default)" marker-end="url(#merge-arrowhead)"/>
+</g>
+<g data-edge-from="control" data-edge-to="git">
+<g>
+<rect x="318.20000000000005" y="328" width="163.79999999999998" height="14" rx="3" class="c-mask"/>
+<text x="400.1" y="338" class="t-muted" font-size="11" text-anchor="middle">still at verified base?</text>
+</g>
+<path d="M 265.3 348 L 534.9000000000001 348" class="a-default" style="--step: 4;" stroke-width="1.4" stroke-linecap="round" marker-start="url(#merge-edge-port-default)" marker-end="url(#merge-arrowhead)"/>
+</g>
+<g data-edge-from="control" data-edge-to="lake">
+<g>
+<rect x="389.1" y="370" width="163.79999999999998" height="14" rx="3" class="c-mask"/>
+<text x="471" y="380" class="t-muted" font-size="11" text-anchor="middle">still at verified base?</text>
+</g>
+<path d="M 265.3 390 L 676.7 390" class="a-default" style="--step: 5;" stroke-width="1.4" stroke-linecap="round" marker-start="url(#merge-edge-port-default)" marker-end="url(#merge-arrowhead)"/>
+</g>
+<g data-edge-from="control" data-edge-to="git">
+<g>
+<rect x="321.5" y="412" width="157.2" height="14" rx="3" class="c-mask"/>
+<text x="400.1" y="422" class="t-edge-emphasis" font-size="11" text-anchor="middle">move main if unchanged</text>
+</g>
+<path d="M 265.3 432 L 534.9000000000001 432" class="a-emphasis" style="--step: 6;" stroke-width="1.8" stroke-linecap="round" marker-start="url(#merge-edge-port-emphasis)" marker-end="url(#merge-arrowhead-emphasis)"/>
+</g>
+<g data-edge-from="control" data-edge-to="lake">
+<g>
+<rect x="405.6" y="454" width="130.8" height="14" rx="3" class="c-mask"/>
+<text x="471" y="464" class="t-edge-emphasis" font-size="11" text-anchor="middle">merge with a label</text>
+</g>
+<path d="M 265.3 474 L 676.7 474" class="a-emphasis" style="--step: 7;" stroke-width="1.8" stroke-linecap="round" marker-start="url(#merge-edge-port-emphasis)" marker-end="url(#merge-arrowhead-emphasis)"/>
+</g>
+<g data-edge-from="control" data-edge-to="verifier">
+<g>
+<rect x="479.79999999999995" y="496" width="124.19999999999999" height="14" rx="3" class="c-mask"/>
+<text x="541.9" y="506" class="t-muted" font-size="11" text-anchor="middle">same as verified?</text>
+</g>
+<path d="M 265.3 516 L 818.5 516" class="a-default" style="--step: 8;" stroke-width="1.4" stroke-linecap="round" marker-start="url(#merge-edge-port-default)" marker-end="url(#merge-arrowhead)"/>
+</g>
+<g data-edge-from="verifier" data-edge-to="control">
+<g>
+<rect x="460" y="538" width="163.79999999999998" height="14" rx="3" class="c-mask"/>
+<text x="541.9" y="548" class="t-muted" font-size="11" text-anchor="middle">yes, or both are undone</text>
+</g>
+<path d="M 818.5 558 L 265.3 558" class="a-default" style="--step: 9;" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="4,4" marker-end="url(#merge-arrowhead)"/>
+</g>
+<g data-edge-from="control" data-edge-to="db">
+<g>
+<rect x="270.40000000000003" y="580" width="117.6" height="14" rx="3" class="c-mask"/>
+<text x="329.20000000000005" y="590" class="t-muted" font-size="11" text-anchor="middle">release the lock</text>
+</g>
+<path d="M 265.3 600 L 393.1 600" class="a-default" style="--step: 10;" stroke-width="1.4" stroke-linecap="round" marker-start="url(#merge-edge-port-default)" marker-end="url(#merge-arrowhead)"/>
+</g>
+<g id="merge-node-person" data-node-id="person" aria-label="Focus Person, approver, Sequence participant" aria-pressed="false">
+<title>Person · approver · Sequence participant</title>
+<rect x="62" y="72" width="109" height="60" rx="8" class="c-mask"/>
+<rect x="62" y="72" width="109" height="60" rx="8" class="c-external" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-external" transform="translate(69 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+<path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+</g>
+<text x="116.5" y="101" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Person</text>
+<text x="116.5" y="117" class="t-muted" font-size="10" text-anchor="middle">approver</text>
+</g>
+<g id="merge-node-control" data-node-id="control" aria-label="Focus Control plane, workflow, Sequence participant" aria-pressed="false">
+<title>Control plane · workflow · Sequence participant</title>
+<rect x="203.8" y="72" width="109" height="60" rx="8" class="c-mask"/>
+<rect x="203.8" y="72" width="109" height="60" rx="8" class="c-backend" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-backend" transform="translate(210.8 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+</g>
+<text x="258.3" y="101" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Control plane</text>
+<text x="258.3" y="117" class="t-muted" font-size="10" text-anchor="middle">workflow</text>
+</g>
+<g id="merge-node-db" data-node-id="db" aria-label="Focus Postgres, lock, decisions, Sequence participant" aria-pressed="false">
+<title>Postgres · lock, decisions · Sequence participant</title>
+<rect x="345.6" y="72" width="109" height="60" rx="8" class="c-mask"/>
+<rect x="345.6" y="72" width="109" height="60" rx="8" class="c-database" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-database" transform="translate(352.6 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<ellipse cx="8" cy="4" rx="5" ry="2"/>
+<path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+</g>
+<text x="400.1" y="101" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Postgres</text>
+<text x="400.1" y="117" class="t-muted" font-size="10" text-anchor="middle">lock, decisions</text>
+</g>
+<g id="merge-node-git" data-node-id="git" aria-label="Focus Git, pipeline code, Sequence participant" aria-pressed="false">
+<title>Git · pipeline code · Sequence participant</title>
+<rect x="487.4000000000001" y="72" width="109" height="60" rx="8" class="c-mask"/>
+<rect x="487.4000000000001" y="72" width="109" height="60" rx="8" class="c-database" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-database" transform="translate(494.4 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<ellipse cx="8" cy="4" rx="5" ry="2"/>
+<path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+</g>
+<text x="541.9000000000001" y="101" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Git</text>
+<text x="541.9000000000001" y="117" class="t-muted" font-size="10" text-anchor="middle">pipeline code</text>
+</g>
+<g id="merge-node-lake" data-node-id="lake" aria-label="Focus Nessie, tables, Sequence participant" aria-pressed="false">
+<title>Nessie · tables · Sequence participant</title>
+<rect x="629.2" y="72" width="109" height="60" rx="8" class="c-mask"/>
+<rect x="629.2" y="72" width="109" height="60" rx="8" class="c-database" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-database" transform="translate(636.2 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<ellipse cx="8" cy="4" rx="5" ry="2"/>
+<path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+</g>
+<text x="683.7" y="101" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Nessie</text>
+<text x="683.7" y="117" class="t-muted" font-size="10" text-anchor="middle">tables</text>
+</g>
+<g id="merge-node-verifier" data-node-id="verifier" aria-label="Focus Verifier, no AI, Sequence participant" aria-pressed="false">
+<title>Verifier · no AI · Sequence participant</title>
+<rect x="771" y="72" width="109" height="60" rx="8" class="c-mask"/>
+<rect x="771" y="72" width="109" height="60" rx="8" class="c-security" style="--step: 5; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+<g aria-hidden="true" class="semantic-sigil s-security" transform="translate(778 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+<path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+<path d="m5.8 8 1.5 1.5 3-3"/>
+</g>
+<text x="825.5" y="101" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Verifier</text>
+<text x="825.5" y="117" class="t-muted" font-size="10" text-anchor="middle">no AI</text>
+</g>
+</svg>

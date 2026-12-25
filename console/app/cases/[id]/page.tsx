@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { caseSignatures } from "@/components/CaseList";
+import { Head } from "@/components/Head";
 import { Attempts } from "@/components/Stages";
 import { SymptomChart } from "@/components/SymptomChart";
 import { YouDecide } from "@/components/YouDecide";
@@ -20,14 +21,15 @@ export default async function Case({ params }: Props) {
   const ids = caseIds();
   return (
     <>
-      <h1 className="page">{headline(r.incident.symptom)}</h1>
-      <p className="lede">Every test in the pipeline passes, but the detector raised this alert:</p>
-      <blockquote className="quote" style={{ margin: "18px 0 0" }}>{r.incident.symptom.summary}</blockquote>
-      <section style={{ marginTop: 40 }}>
+      <Head title={headline(r.incident.symptom)}>Every test in the pipeline passes, but the detector raised an alert.</Head>
+      <div className="wrap page-body sheets">
+      <section className="copy stage">
+        <blockquote className="lede">{r.incident.symptom.summary}</blockquote>
         <SymptomChart changes={r.answer.changes} symptom={r.incident.symptom} show={["before"]} />
       </section>
       <Attempts incident={r.incident} packet={r.packet} transcripts={r.transcripts} />
       <YouDecide replay={r} signs={caseSignatures(r)} next={ids[(ids.indexOf(id) + 1) % ids.length]!} />
+      </div>
     </>
   );
 }

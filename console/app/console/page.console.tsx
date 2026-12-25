@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Head } from "@/components/Head";
 import { Queue } from "@/components/console/Queue";
 import { current } from "@/lib/session.console";
 import { leave } from "./actions.console";
@@ -10,11 +11,10 @@ export default async function Console() {
   if (!session) redirect("/console/sign-in");
   return (
     <>
-      <div className="row" style={{ justifyContent: "space-between", marginBottom: 32 }}>
-        <h1 className="page">Incidents</h1>
-        <form action={leave} className="row small"><span className="muted">Signed in as {session.person.name}</span><button className="text-button">Sign out</button></form>
-      </div>
-      <Queue />
+      <Head title="Incidents">
+        <form action={leave} className="row small"><span>Signed in as {session.person.name}</span><button className="text-button">Sign out</button></form>
+      </Head>
+      <div className="wrap page-body"><Queue /></div>
     </>
   );
 }

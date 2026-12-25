@@ -27,11 +27,8 @@ Then four kinds of error it had never seen, written after its code was frozen, r
 wrong. I left it that way: changing it now would only show that I can fit a test. Intervals, method and limits are in [BENCHMARK.md](docs/BENCHMARK.md).
 
 ## How it works
-```
-report looks wrong ─► agent (local model, 11 tools, private copy) ─► patch
-                                                                      │
-      merged: code and data, or neither ◄── a person ◄── verifier (no AI, own rebuild, 10 checks)
-```
+![Map of the system: the agent proposes, the verifier proves, a person decides, and only the control plane merges](docs/diagrams/system.svg)
+
 - **An approval belongs to one exact result.** If the code or the data moves, it is void.
 - **Code is in git and data is in Iceberg,** with no shared transaction. 19 crash tests kill the services around every merge step: always one merge or none.
 - **Events arrive over Kafka** and may come twice, shuffled, broken or during an outage. The report comes out the same.

@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "How hospital events reach the report",
+    "locale": "en",
+    "output": "events.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "stages": [
+    {
+      "label": "Send"
+    },
+    {
+      "label": "Queue"
+    },
+    {
+      "label": "Check"
+    },
+    {
+      "label": "Wait"
+    },
+    {
+      "label": "Publish"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "hospitals",
+      "type": "external",
+      "label": "Hospitals",
+      "sublabel": "three, simulated",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "kafka",
+      "type": "messagebus",
+      "label": "ed.events",
+      "sublabel": "Kafka topic",
+      "stage": 1,
+      "row": 0,
+      "tag": "by visit"
+    },
+    {
+      "id": "ingest",
+      "type": "backend",
+      "label": "Ingest",
+      "sublabel": "contract check",
+      "stage": 2,
+      "row": 0,
+      "tag": "at least once"
+    },
+    {
+      "id": "landing",
+      "type": "database",
+      "label": "landing",
+      "sublabel": "its own branch",
+      "stage": 3,
+      "row": 0
+    },
+    {
+      "id": "run",
+      "type": "backend",
+      "label": "Pipeline run",
+      "sublabel": "holds the lock",
+      "stage": 4,
+      "row": 0,
+      "tag": "one commit"
+    },
+    {
+      "id": "dead",
+      "type": "messagebus",
+      "label": "Dead letters",
+      "sublabel": "kept as it came",
+      "stage": 2,
+      "row": 1,
+      "tag": "with a reason"
+    },
+    {
+      "id": "main",
+      "type": "database",
+      "label": "main",
+      "sublabel": "events and report",
+      "stage": 4,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "from": "hospitals",
+      "to": "kafka",
+      "label": "events",
+      "classification": "may repeat",
+      "variant": "emphasis"
+    },
+    {
+      "from": "kafka",
+      "to": "ingest",
+      "label": "batches",
+      "classification": "replayable",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ingest",
+      "to": "landing",
+      "label": "good events",
+      "classification": "one commit",
+      "variant": "emphasis"
+    },
+    {
+      "from": "landing",
+      "to": "run",
+      "label": "new events",
+      "classification": "under lock",
+      "variant": "emphasis"
+    },
+    {
+      "from": "ingest",
+      "to": "dead",
+      "label": "malformed",
+      "classification": "refused",
+      "variant": "security"
+    },
+    {
+      "from": "run",
+      "to": "main",
+      "label": "tables",
+      "classification": "all tests pass",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Twice is harmless",
+      "items": [
+        "A crash may store an event twice. The pipeline keeps the first copy.",
+        "Sent twice, shuffled, broken or through an outage, the report came out the same."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "main stands still",
+      "items": [
+        "Events never touch main by themselves.",
+        "Otherwise every batch would void the approval a person is about to give."
+      ]
+    }
+  ]
+}

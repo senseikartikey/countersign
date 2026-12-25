@@ -3,19 +3,11 @@
 Countersign repairs data errors that no test notices: the pipeline is green and the report is wrong. An AI agent proposes a repair. A verifier without
 any AI has to prove it. A person signs. Only then does it reach `main`.
 
-```
-hospitals ─► Kafka ─► INGEST (Java) ─► branch "landing" ─► PIPELINE RUN (dbt) ─► main: bronze, silver, gold
-                         └─► dead letters                        │                         │
-                                                                 │ same lock            DETECTOR
-                                                                 │                         │ a symptom, never a cause
-                      ┌──────────────────────── CONTROL PLANE (Java, Temporal, Postgres) ◄─┘
-                      │  investigate ─► verify ─► a person decides ─► merge code and data ─► compare ─► closed
-                      └─────┬─────────────┬─────────────▲────────────────────────────────────────────────
-                            ▼             ▼             │
-                         AGENT         VERIFIER      CONSOLE (Next.js)
-                       a local model   no AI, own
-                       and 11 tools    clean rebuild
-```
+![Map of the system](diagrams/system.svg)
+
+More drawings: [the life of an incident](diagrams/incident.svg), [the merge](diagrams/merge.svg), [how events reach the report](diagrams/events.svg),
+[one incident, measured](diagrams/trace.svg) and [the database](diagrams/records.svg). Their sources are in `console/diagrams`, drawn with
+[Archify](https://archify.si) (Apache-2.0) by `console/diagrams/build.mjs`.
 
 ## Four rules
 1. **Whoever proposes never approves.** Agent, verifier and approver are separate, and the database refuses self-approval.

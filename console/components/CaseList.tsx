@@ -11,7 +11,7 @@ export const caseSignatures = (r: Replay) => {
 
 export function CaseList({ cases }: { cases: Replay[] }) {
   return (
-    <ul className="cases">
+    <ul className="cases signed">
       {cases.map((r) => (
         <li key={r.id}>
           <Link href={`/cases/${r.id}`}>

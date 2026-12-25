@@ -9,7 +9,7 @@ import { SymptomChart } from "./SymptomChart";
 export function Investigation({ transcript, attempt, tries }: { transcript: Transcript; attempt: number; tries: number }) {
   const minutes = transcript.seconds / 60;
   return (
-    <section className="stage">
+    <section className="copy agent stage">
       <h2>What the agent did{tries > 1 ? `, try ${attempt}` : ""}</h2>
       <p className="muted">
         {ENDED[transcript.ended] ?? transcript.ended} after {transcript.steps.length} steps and{" "}
@@ -22,7 +22,7 @@ export function Investigation({ transcript, attempt, tries }: { transcript: Tran
 
 export function Proposed({ proposal, changes, incident }: { proposal: Proposal; changes: Changes | null; incident: Incident }) {
   return (
-    <section className="stage">
+    <section className="copy agent stage">
       <h2>What it proposes</h2>
       <p className="lede">{OUTCOMES[proposal.outcome].claim}</p>
       <div className="prose"><p className="small muted">In the agent&rsquo;s own words, which may be wrong:</p><p>{proposal.explanation}</p></div>
@@ -64,7 +64,7 @@ const MEANS: Record<Verdict["result"], string> = {
 
 export function Verified({ verdict }: { verdict: Verdict }) {
   return (
-    <section className="stage">
+    <section className="copy verifier stage">
       <h2>What the verifier found</h2>
       <p className="lede">{RESULTS[verdict.result]}. {MEANS[verdict.result]}</p>
       <ul className="checks">

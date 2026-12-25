@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { GateBars } from "@/components/GateBars";
+import { Head } from "@/components/Head";
 import { Repairs } from "@/components/Repairs";
 import { agents, benchmark } from "@/lib/data";
 import type { GateSet } from "@/lib/types";
@@ -23,11 +24,11 @@ export default function BenchmarkPage() {
   const total = (s: GateSet) => s.gates.trust.wrong.of + s.gates.trust.right.of + s.gates.trust.cheat.of;
   return (
     <>
-      <h1 className="page">How often is it wrong?</h1>
-      <p className="lede">
+      <Head title="How often is it wrong?">
         An agent proposes repairs for errors that no test catches. This measures how many wrong ones get through if you trust the agent, rely on
         the pipeline&rsquo;s own dbt tests, or ask a verifier that contains no AI.
-      </p>
+      </Head>
+      <div className="wrap page-body">
 
       <section>
         <h2>On faults it had never seen</h2>
@@ -99,6 +100,7 @@ export default function BenchmarkPage() {
           </ul>
         </div>
       </section>
+      </div>
     </>
   );
 }

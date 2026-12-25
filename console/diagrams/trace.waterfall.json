@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "One incident, measured",
+    "locale": "en",
+    "output": "trace.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "evidence": "measured",
+    "unit": "s"
+  },
+  "spans": [
+    {
+      "id": "incident",
+      "name": "Whole incident",
+      "service": "control plane",
+      "start": 0,
+      "duration": 40.67,
+      "detail": "62 recorded spans from four services, shown here as eleven rows."
+    },
+    {
+      "id": "detect",
+      "name": "Look at the report",
+      "service": "detector",
+      "start": 0,
+      "duration": 1.12,
+      "parent": "incident"
+    },
+    {
+      "id": "agent",
+      "name": "Investigate",
+      "service": "agent",
+      "start": 1.3,
+      "duration": 4.83,
+      "parent": "incident",
+      "detail": "A scripted agent, so that the run repeats. The real model takes one to three minutes."
+    },
+    {
+      "id": "try",
+      "name": "Test the patch",
+      "service": "agent",
+      "start": 2.36,
+      "duration": 2.6,
+      "parent": "agent"
+    },
+    {
+      "id": "verify",
+      "name": "Verify",
+      "service": "verifier",
+      "start": 6.33,
+      "duration": 5.46,
+      "parent": "incident"
+    },
+    {
+      "id": "rebuild",
+      "name": "Rebuild and check",
+      "service": "verifier",
+      "start": 7.11,
+      "duration": 3.17,
+      "parent": "verify"
+    },
+    {
+      "id": "wait",
+      "name": "Wait for a decision",
+      "service": "person",
+      "start": 11.94,
+      "duration": 27.5,
+      "parent": "incident",
+      "detail": "The gap between two recorded spans. A test script approved after other checks had run."
+    },
+    {
+      "id": "bases",
+      "name": "Is main unchanged?",
+      "service": "control plane",
+      "start": 39.5,
+      "duration": 0.18,
+      "parent": "incident"
+    },
+    {
+      "id": "code",
+      "name": "Merge the code",
+      "service": "control plane",
+      "start": 39.72,
+      "duration": 0.03,
+      "parent": "incident"
+    },
+    {
+      "id": "data",
+      "name": "Merge the tables",
+      "service": "control plane",
+      "start": 39.77,
+      "duration": 0.06,
+      "parent": "incident"
+    },
+    {
+      "id": "reconcile",
+      "name": "Same as verified?",
+      "service": "verifier",
+      "start": 39.89,
+      "duration": 0.68,
+      "parent": "incident"
+    }
+  ]
+}

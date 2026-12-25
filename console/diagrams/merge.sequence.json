@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Two systems, one merge",
+    "locale": "en",
+    "output": "merge.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "participants": [
+    {
+      "id": "person",
+      "type": "external",
+      "label": "Person",
+      "sublabel": "approver"
+    },
+    {
+      "id": "control",
+      "type": "backend",
+      "label": "Control plane",
+      "sublabel": "workflow"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "lock, decisions"
+    },
+    {
+      "id": "git",
+      "type": "database",
+      "label": "Git",
+      "sublabel": "pipeline code"
+    },
+    {
+      "id": "lake",
+      "type": "database",
+      "label": "Nessie",
+      "sublabel": "tables"
+    },
+    {
+      "id": "verifier",
+      "type": "security",
+      "label": "Verifier",
+      "sublabel": "no AI"
+    }
+  ],
+  "messages": [
+    {
+      "from": "person",
+      "to": "control",
+      "y": 180,
+      "label": "approve this hash",
+      "variant": "emphasis"
+    },
+    {
+      "from": "control",
+      "to": "db",
+      "y": 222,
+      "label": "save the decision",
+      "variant": "default"
+    },
+    {
+      "from": "control",
+      "to": "db",
+      "y": 264,
+      "label": "read it back",
+      "variant": "default"
+    },
+    {
+      "from": "control",
+      "to": "db",
+      "y": 306,
+      "label": "take the lock",
+      "variant": "default"
+    },
+    {
+      "from": "control",
+      "to": "git",
+      "y": 348,
+      "label": "still at verified base?",
+      "variant": "default"
+    },
+    {
+      "from": "control",
+      "to": "lake",
+      "y": 390,
+      "label": "still at verified base?",
+      "variant": "default"
+    },
+    {
+      "from": "control",
+      "to": "git",
+      "y": 432,
+      "label": "move main if unchanged",
+      "variant": "emphasis"
+    },
+    {
+      "from": "control",
+      "to": "lake",
+      "y": 474,
+      "label": "merge with a label",
+      "variant": "emphasis"
+    },
+    {
+      "from": "control",
+      "to": "verifier",
+      "y": 516,
+      "label": "same as verified?",
+      "variant": "default"
+    },
+    {
+      "from": "verifier",
+      "to": "control",
+      "y": 558,
+      "label": "yes, or both are undone",
+      "variant": "return"
+    },
+    {
+      "from": "control",
+      "to": "db",
+      "y": 600,
+      "label": "release the lock",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Killed halfway",
+      "items": [
+        "Every step can be repeated. After a crash the merge finds its own label and does nothing twice.",
+        "19 crash tests end in exactly one merge, or none."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The message is empty",
+      "items": [
+        "The approval signal carries no content, because the agent's worker could send one too.",
+        "The workflow believes only the row in Postgres."
+      ]
+    }
+  ]
+}

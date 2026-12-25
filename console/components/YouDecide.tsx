@@ -26,7 +26,7 @@ export function YouDecide({ replay: r, signs, next }: { replay: Replay; signs: S
   const patched = r.answer.changes.moved.length > 0;
 
   return (
-    <section className="stage" id="decide">
+    <section className="copy person stage" id="decide">
       <h2>{open ? "You decide" : "Nothing to decide"}</h2>
       {open ? (
         <p className="lede">

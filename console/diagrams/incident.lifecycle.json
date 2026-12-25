@@ -1,0 +1,173 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "The life of an incident",
+    "locale": "en",
+    "output": "incident.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "mainPath": [
+    "INVESTIGATING",
+    "VERIFYING",
+    "AWAITING_APPROVAL",
+    "MERGING",
+    "RECONCILING",
+    "CLOSED"
+  ],
+  "states": [
+    {
+      "id": "INVESTIGATING",
+      "type": "start",
+      "label": "Investigating",
+      "sublabel": "the agent looks"
+    },
+    {
+      "id": "VERIFYING",
+      "type": "decision",
+      "label": "Verifying",
+      "sublabel": "clean rebuild"
+    },
+    {
+      "id": "AWAITING_APPROVAL",
+      "type": "waiting",
+      "label": "Awaiting approval",
+      "sublabel": "a person decides"
+    },
+    {
+      "id": "MERGING",
+      "type": "active",
+      "label": "Merging",
+      "sublabel": "code, then data"
+    },
+    {
+      "id": "RECONCILING",
+      "type": "decision",
+      "label": "Reconciling",
+      "sublabel": "same as verified?"
+    },
+    {
+      "id": "CLOSED",
+      "type": "success",
+      "label": "Closed",
+      "sublabel": "repair is live"
+    },
+    {
+      "id": "ESCALATED",
+      "type": "neutral",
+      "label": "Escalated",
+      "sublabel": "a person takes over"
+    },
+    {
+      "id": "REJECTED",
+      "type": "failure",
+      "label": "Rejected",
+      "sublabel": "refused"
+    },
+    {
+      "id": "EXPIRED",
+      "type": "neutral",
+      "label": "Expired",
+      "sublabel": "nobody decided"
+    },
+    {
+      "id": "ROLLED_BACK",
+      "type": "failure",
+      "label": "Rolled back",
+      "sublabel": "both undone"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "propose",
+      "from": "INVESTIGATING",
+      "to": "VERIFYING",
+      "label": "proposal"
+    },
+    {
+      "id": "VERIFYING-AWAITING_APPROVAL",
+      "from": "VERIFYING",
+      "to": "AWAITING_APPROVAL",
+      "label": "holds"
+    },
+    {
+      "id": "AWAITING_APPROVAL-MERGING",
+      "from": "AWAITING_APPROVAL",
+      "to": "MERGING",
+      "label": "approved",
+      "variant": "emphasis"
+    },
+    {
+      "id": "MERGING-RECONCILING",
+      "from": "MERGING",
+      "to": "RECONCILING",
+      "label": "merged"
+    },
+    {
+      "id": "RECONCILING-CLOSED",
+      "from": "RECONCILING",
+      "to": "CLOSED",
+      "label": "equal",
+      "variant": "emphasis"
+    },
+    {
+      "id": "VERIFYING-INVESTIGATING",
+      "from": "VERIFYING",
+      "to": "INVESTIGATING",
+      "label": "refused once"
+    },
+    {
+      "id": "AWAITING_APPROVAL-VERIFYING",
+      "from": "AWAITING_APPROVAL",
+      "to": "VERIFYING",
+      "label": "main moved"
+    },
+    {
+      "id": "INVESTIGATING-ESCALATED",
+      "from": "INVESTIGATING",
+      "to": "ESCALATED",
+      "label": "no answer"
+    },
+    {
+      "id": "VERIFYING-REJECTED",
+      "from": "VERIFYING",
+      "to": "REJECTED",
+      "label": "refused twice",
+      "variant": "security"
+    },
+    {
+      "id": "AWAITING_APPROVAL-EXPIRED",
+      "from": "AWAITING_APPROVAL",
+      "to": "EXPIRED",
+      "label": "too late",
+      "variant": "dashed"
+    },
+    {
+      "id": "RECONCILING-ROLLED_BACK",
+      "from": "RECONCILING",
+      "to": "ROLLED_BACK",
+      "label": "differs",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Two ways back",
+      "items": [
+        "A refused patch gets one more try. The agent hears only which checks failed.",
+        "If main moves, the approval is void and the proof starts again."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Not drawn",
+      "items": [
+        "A person can refuse, which ends in Rejected.",
+        "An answer of “cannot be repaired” ends in Escalated, and “nothing is wrong” in Closed. Neither merges anything.",
+        "The short state Proposed, between the first two."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "What is written down",
+    "locale": "en",
+    "output": "records.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 96,
+    "gapY": 44
+  },
+  "entities": [
+    {
+      "id": "incident",
+      "label": "incident",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "symptom",
+          "type": "jsonb"
+        },
+        {
+          "name": "state",
+          "type": "text"
+        },
+        {
+          "name": "state_seq",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "proposal",
+      "label": "proposal",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "incident_id",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "incident.id"
+        },
+        {
+          "name": "attempt",
+          "type": "int",
+          "key": "pk"
+        },
+        {
+          "name": "proposer",
+          "type": "text"
+        },
+        {
+          "name": "body",
+          "type": "jsonb"
+        }
+      ]
+    },
+    {
+      "id": "verdict",
+      "label": "verdict",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "incident_id",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "proposal.incident_id"
+        },
+        {
+          "name": "attempt",
+          "type": "int",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "proposal.attempt"
+        },
+        {
+          "name": "round",
+          "type": "int",
+          "key": "pk"
+        },
+        {
+          "name": "result",
+          "type": "text"
+        },
+        {
+          "name": "binding",
+          "type": "text",
+          "key": "uk"
+        }
+      ]
+    },
+    {
+      "id": "audit_event",
+      "label": "audit_event",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "incident_id",
+          "type": "text",
+          "key": "fk",
+          "references": "incident.id"
+        },
+        {
+          "name": "actor",
+          "type": "text"
+        },
+        {
+          "name": "action",
+          "type": "text"
+        },
+        {
+          "name": "at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "label": "decision",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "binding",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "verdict.binding"
+        },
+        {
+          "name": "approver",
+          "type": "text"
+        },
+        {
+          "name": "approved",
+          "type": "boolean"
+        },
+        {
+          "name": "decided_at",
+          "type": "timestamptz"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "incident",
+      "to": "proposal",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "label": "tries",
+      "toOptional": true
+    },
+    {
+      "from": "proposal",
+      "to": "verdict",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "label": "is checked",
+      "toOptional": true
+    },
+    {
+      "from": "verdict",
+      "to": "decision",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "label": "is decided",
+      "toOptional": true
+    },
+    {
+      "from": "incident",
+      "to": "audit_event",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "label": "leaves",
+      "toOptional": true
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "The database has the last word",
+      "items": [
+        "It refuses a decision made by the one who proposed.",
+        "It refuses to approve a rejected proposal."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "The binding",
+      "items": [
+        "A hash of the patch, the code version, the data and the verifier version.",
+        "A decision belongs to that hash, so it cannot be used for anything else."
+      ]
+    }
+  ]
+}
