@@ -1,0 +1,21 @@
+spring:
+  application: {name: control-plane}
+  datasource:
+    url: ${CONTROL_DB_URL:jdbc:postgresql://127.0.0.1:5433/control}
+    username: ${CONTROL_DB_USER:control_app}
+    password: ${CONTROL_DB_PASSWORD:control-app-dev}
+  flyway:
+    # Migrations run as the owner. The app itself logs in as a role that cannot change or delete audit events.
+    user: ${CONTROL_DB_OWNER:control}
+    password: ${CONTROL_DB_OWNER_PASSWORD:control-dev}
+server:
+  address: 127.0.0.1
+  port: 8090
+countersign:
+  temporal: ${TEMPORAL_ADDRESS:127.0.0.1:7233}
+  nessie: ${NESSIE_URL:http://127.0.0.1:19120}
+  pipeline-repo: ${PIPELINE_REPO:${user.home}/.local/share/countersign/pipeline.git}
+  approval-window: 72h
+  # Development logins. Real ones would come from the organisation's identity provider.
+  approver-password: ${APPROVER_PASSWORD:approver-dev}
+  viewer-password: ${VIEWER_PASSWORD:viewer-dev}
