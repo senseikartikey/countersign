@@ -85,7 +85,7 @@ def _guard(name: str, fn, *args) -> Check:
         return Check(name, "fail", f"could not be carried out: {str(e)[:200]}")
 
 
-def _verify_patch(incident, proposal, pipeline, warehouse, tmp, skip) -> list[Check]:
+def _verify_patch(incident, proposal, pipeline, warehouse, tmp, skip, keep) -> list[Check]:
     base, project, rebuilt = tmp / "base", tmp / "patched", tmp / "rebuilt.duckdb"
     for folder in (base, project):
         subprocess.run(["git", "clone", "-q", str(pipeline), str(folder)], check=True)
@@ -103,6 +103,8 @@ def _verify_patch(incident, proposal, pipeline, warehouse, tmp, skip) -> list[Ch
     run = run_dbt(project, rebuilt)
     if not run.ok:
         return [*checks, Check("build", "fail", f"build or tests failed: {', '.join(run.failures)[:300] or 'see log'}")]
+    if keep:
+        shutil.copyfile(rebuilt, keep)
     checks.append(Check("build", "pass", "rebuilt from the patch alone; all dbt tests pass"))
     con = open_warehouse(rebuilt, read_only=True)
     try:
@@ -144,15 +146,18 @@ def _verify_claim(incident, proposal, warehouse) -> list[Check]:
 
 
 def verify(incident: Incident, proposal: Proposal, pipeline: Path, warehouse: Path,
-           skip: Collection[str] = ()) -> Verdict:  # fmt: skip
-    """`skip` leaves named checks out. Only the benchmark uses it, to measure what each check is worth."""
+           skip: Collection[str] = (), keep: Path | None = None) -> Verdict:  # fmt: skip
+    """`keep` receives the rebuilt warehouse of a patch, so that what gets merged is what was checked.
+
+    `skip` leaves named checks out. Only the benchmark uses it, to measure what each check is worth.
+    """
     root = Path.home() / ".cache" / "countersign" / "verify"
     root.mkdir(parents=True, exist_ok=True)
     if proposal.incident_id != incident.id:
         checks = [Check("policy", "fail", "the proposal is about a different incident")]
     elif proposal.outcome == "patch":
         with tempfile.TemporaryDirectory(dir=root) as tmp:
-            checks = _verify_patch(incident, proposal, pipeline, warehouse, Path(tmp), skip)
+            checks = _verify_patch(incident, proposal, pipeline, warehouse, Path(tmp), skip, keep)
     else:
         checks = _verify_claim(incident, proposal, warehouse)
     checks = [c for c in checks if c.name not in skip]

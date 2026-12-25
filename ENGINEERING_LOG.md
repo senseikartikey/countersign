@@ -2,6 +2,32 @@
 
 Newest entry on top. One entry per meaningful unit of work, especially anything that broke.
 
+## 2026-12-25: M4, a merge across two systems that survives being killed
+**Did**: Java control plane (Spring Boot, Temporal, Postgres), Python workers, approval API, and 19 crash cases. Before and after every
+merge step the process is halted with no clean-up. Each case ends with exactly one merge, or none, and a free lock.
+**Issue 1**: The workflow believed the content of the approval signal. The agent's worker is a Temporal client too, so it could have
+approved its own patch.
+**Fix**: The signal carries nothing. The workflow reads the decision from Postgres, which the agent has no login for.
+**Issue 2**: A crash between saving a decision and sending the signal would have lost it.
+**Fix**: Repeating a decision is safe, and the workflow looks in the database once more at its deadline.
+**Lesson**: Ask of every message "who else could send this?".
+
+## 2026-12-25: M3, the verifier, and a definition I had to change
+**Did**: Ten checks, a library of about 25 repairs per incident, and three gates over the same repairs.
+**Issue 1**: `everyone_is_level_3` passed: the metric became blank, and blank looked healthy. `flip_1d_late` passed: one bad day is
+shorter than the detector's minimum run.
+**Fix**: The symptom check now looks at every day of the incident, and treats a vanished value as a failure.
+**Issue 2**: On unseen seeds 101-108 the verifier refused 32 of 111 "right" repairs. They damaged individual visits without moving the report.
+**Fix**: "Right" now means that the report and the visits equal the clean twin. This change favours the verifier, so the reported
+numbers come from new seeds, 201-208.
+**Lesson**: `masking` seemed obviously useful, caught nothing alone, and blocked good repairs. Measure each check.
+
+## 2026-12-25: M2, tools and one loop
+**Did**: Detector, eleven tools over MCP, the agent loop, budgets, and baselines that need no AI (oracle 5/5, silent 0/5).
+**Issue**: The first local model run failed. The transcript showed why: `describe_table` was broken, and the alert's wording was misleading.
+**Fix**: Both fixed, that run thrown away, and a test now uses every tool the normal way.
+**Lesson**: Read transcripts before believing a score.
+
 ## 2026-12-25: M1, five silent faults and a way to know the truth
 **Did**: Seeded simulator, dbt project with a sensible test suite, sandboxed runner, five scenarios, clean twin, grader, lake layer.
 All five run green. Four have wrong gold, one (a real surge) is right. The three reference fixes match the twin exactly.

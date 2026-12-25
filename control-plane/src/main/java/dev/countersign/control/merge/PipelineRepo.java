@@ -35,7 +35,7 @@ public class PipelineRepo {
     try {
       Process p = new ProcessBuilder(command).redirectErrorStream(true).start();
       String out = new String(p.getInputStream().readAllBytes()).strip();
-      if (!p.waitFor(20, TimeUnit.SECONDS) || p.exitValue() != 0) {
+      if (!p.waitFor(10, TimeUnit.SECONDS) || p.exitValue() != 0) {
         throw new IllegalStateException("git " + args[0] + ": " + out);
       }
       return out;

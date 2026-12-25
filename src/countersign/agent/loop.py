@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 
 from mcp import Client
@@ -67,11 +68,14 @@ class Transcript:
         return json.dumps(asdict(self), indent=1)
 
 
-def _task(incident: Incident) -> str:
+def _task(incident: Incident, failed_checks: Sequence[str]) -> str:
+    retry = (
+        f"\nYour first submission was refused. Checks that failed: {', '.join(failed_checks)}." if failed_checks else ""
+    )
     return (
         f"Incident {incident.id}\nHospital: {incident.facility_code}\nMetric: {incident.metric}\n"
         f"First affected day: {incident.first_day}\nLast affected day: {incident.last_day}\n"
-        f"What the monitor saw: {incident.summary}"
+        f"What the monitor saw: {incident.summary}{retry}"
     )
 
 
@@ -83,20 +87,26 @@ def _make_room(messages: list[dict], keep_last: int = 6) -> None:
             m["content"] = m["content"][:200] + "\n... [shortened to save space; run the tool again to see it all]"
 
 
-async def investigate(incident: Incident, server, model: Model, limits: Limits = Limits()) -> Transcript:  # noqa: B008
+async def investigate(
+    incident: Incident,
+    server,
+    model: Model,
+    limits: Limits = Limits(),  # noqa: B008
+    failed_checks: Sequence[str] = (),
+) -> Transcript:
     """`server` is anything mcp.Client accepts: a subprocess to launch, or an in-process server in tests."""
     t = Transcript(model.name, incident.to_dict())
     start = time.monotonic()
     try:
         async with Client(server) as client:
-            t.ended, t.detail = await _run(incident, client, model, limits, t, start)
+            t.ended, t.detail = await _run(incident, client, model, limits, t, start, failed_checks)
     except Exception as e:  # the tool server died or never started
         t.ended, t.detail = "tool_server_error", f"{type(e).__name__}: {e}"
     t.seconds = round(time.monotonic() - start, 1)
     return t
 
 
-async def _run(incident, client, model, limits, t, start) -> tuple[str, str]:
+async def _run(incident, client, model, limits, t, start, failed_checks) -> tuple[str, str]:
     listed = (await client.list_tools()).tools
     names = {x.name for x in listed}
     tools = [
@@ -104,7 +114,7 @@ async def _run(incident, client, model, limits, t, start) -> tuple[str, str]:
          "function": {"name": x.name, "description": x.description or "", "parameters": x.input_schema}}
         for x in listed
     ]  # fmt: skip
-    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": _task(incident)}]
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": _task(incident, failed_checks)}]
     nudges = 0
     for n in range(limits.steps):
         left = limits.seconds - (time.monotonic() - start)

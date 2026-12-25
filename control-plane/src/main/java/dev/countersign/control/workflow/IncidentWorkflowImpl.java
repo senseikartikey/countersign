@@ -25,10 +25,10 @@ public class IncidentWorkflowImpl implements IncidentWorkflow {
   private final VerifierActivities verifier =
       Workflow.newActivityStub(VerifierActivities.class, options("verifier", Duration.ofMinutes(10), Duration.ofSeconds(60), 5));
   private final ControlActivities control =
-      Workflow.newActivityStub(ControlActivities.class, options("control", Duration.ofMinutes(1), null, 20));
+      Workflow.newActivityStub(ControlActivities.class, options("control", Duration.ofSeconds(20), null, 20));
   // Waits its turn for as long as it takes: another incident may be merging.
   private final ControlActivities patient =
-      Workflow.newActivityStub(ControlActivities.class, options("control", Duration.ofMinutes(1), null, 0));
+      Workflow.newActivityStub(ControlActivities.class, options("control", Duration.ofSeconds(20), null, 0));
 
   private String id;
   private int seq = 0;

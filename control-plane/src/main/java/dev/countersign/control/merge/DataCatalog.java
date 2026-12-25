@@ -66,7 +66,7 @@ public class DataCatalog {
   }
 
   private JsonNode call(String method, String path, Object body) {
-    var request = HttpRequest.newBuilder(URI.create(api + path)).timeout(Duration.ofSeconds(30))
+    var request = HttpRequest.newBuilder(URI.create(api + path)).timeout(Duration.ofSeconds(5))
         .header("Content-Type", "application/json")
         .method(method, body == null ? BodyPublishers.noBody() : BodyPublishers.ofString(json.writeValueAsString(body)))
         .build();

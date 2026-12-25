@@ -5,7 +5,7 @@ import shutil
 import pytest
 
 from countersign.bench.faults import FAULTS
-from countersign.bench.grader import compare_gold
+from countersign.bench.grader import compare_gold, wrong_visits
 from countersign.runner.dbt import run_dbt
 from countersign.warehouse import open_warehouse
 
@@ -36,6 +36,17 @@ def test_reference_fix_lands_on_the_twin(built, bench_root, fault):
     FAULTS[fault].reference_fix(project, b.scenario.onset)
     assert run_dbt(project, warehouse).ok
     assert compare_gold(warehouse, twin(b)).same
+
+
+def test_grader_looks_beneath_the_report(built, tmp_path):
+    b = built("patient_surge")
+    copy = tmp_path / "w.duckdb"
+    shutil.copyfile(b.warehouse, copy)
+    assert wrong_visits(copy, twin(b)) == 0
+    con = open_warehouse(copy)
+    con.execute("UPDATE silver.int_encounters SET door_to_provider_min = 90 WHERE door_to_provider_min > 90")
+    con.close()
+    assert compare_gold(copy, twin(b)).same and wrong_visits(copy, twin(b)) > 100
 
 
 def test_the_answer_is_not_in_what_the_agent_sees(built, fault):

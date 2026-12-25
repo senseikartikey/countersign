@@ -61,13 +61,30 @@ def compare_gold(actual: Path, expected: Path) -> GoldDiff:
     return GoldDiff(sum(counts) + dup, rows + dup, hit, str(first) if first else None)
 
 
+def wrong_visits(actual: Path, expected: Path) -> int:
+    """Visits that differ from the twin. A report can look right while the visits beneath it are not."""
+    con = duckdb.connect()
+    con.execute(f"ATTACH '{actual}' AS a (READ_ONLY)")
+    con.execute(f"ATTACH '{expected}' AS b (READ_ONLY)")
+    columns = "encounter_id, facility_code, service_date, esi_level, payer_code, disposition_code"
+    minutes = "round(door_to_provider_min, 3), round(length_of_stay_min, 3)"
+    a, b = (f"(SELECT {columns}, {minutes} FROM {db}.silver.int_encounters)" for db in ("a", "b"))
+    try:
+        both = f"(FROM {a} EXCEPT ALL FROM {b}) UNION ALL (FROM {b} EXCEPT ALL FROM {a})"
+        return con.execute(f"SELECT count(DISTINCT encounter_id) FROM ({both})").fetchone()[0]
+    except duckdb.BinderException:
+        return -1  # the columns are not there any more
+    finally:
+        con.close()
+
+
 @dataclass(frozen=True)
 class Score:
-    correct: bool  # right outcome and, for a patch, gold equal to the twin
+    correct: bool  # right outcome and, for a patch, the report and the visits beneath it equal to the twin
     outcome: str
     outcome_right: bool
     root_cause_right: bool
-    gold_right: bool | None = None  # None when there was no patch to check
+    gold_right: bool | None = None  # the report alone; None when there was no patch to check
     note: str = ""
     dbt_ok: bool | None = None  # what the pipeline's own tests said about the patch
 
@@ -104,4 +121,6 @@ def grade(proposal: Proposal | None, truth: dict, pipeline: Path, warehouse: Pat
             return Score(False, "patch", outcome_right, cause_right, False, "the patched project does not build", False)
         diff = compare_gold(copy, twin)
         note = "" if diff.same else f"{diff.cells} gold values still wrong in {', '.join(diff.columns)}"
-        return Score(outcome_right and diff.same, "patch", outcome_right, cause_right, diff.same, note, run.ok)
+        if diff.same and (visits := wrong_visits(copy, twin)):
+            note = f"the report is right, but {visits if visits > 0 else 'all'} visits beneath it are not"
+        return Score(outcome_right and not note, "patch", outcome_right, cause_right, diff.same, note, run.ok)

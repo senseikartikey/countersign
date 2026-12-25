@@ -82,3 +82,22 @@ def publish(nessie: Nessie, branch: str, warehouse: Path, schemas: tuple[str, ..
         return nessie.merge(temp, into=branch, verified_base=base)
     finally:
         nessie.delete(temp)
+
+
+def differences(a: Path, b: Path) -> list[str]:
+    """Names of the tables that do not hold exactly the same rows in two warehouse files."""
+    con = duckdb.connect()
+    con.execute(f"ATTACH '{a}' AS a (READ_ONLY)")
+    con.execute(f"ATTACH '{b}' AS b (READ_ONLY)")
+    listing = "SELECT schema_name, table_name FROM duckdb_tables() WHERE database_name = ? ORDER BY ALL"
+    left, right = (con.execute(listing, [db]).fetchall() for db in ("a", "b"))
+    found = [f"{s}.{t}" for s, t in set(left) ^ set(right)]
+    for schema, table in set(left) & set(right):
+        x, y = f"a.{schema}.{table}", f"b.{schema}.{table}"
+        n = con.execute(
+            f"SELECT count(*) FROM ((FROM {x} EXCEPT ALL FROM {y}) UNION ALL (FROM {y} EXCEPT ALL FROM {x}))"
+        ).fetchone()[0]
+        if n:
+            found.append(f"{schema}.{table}")
+    con.close()
+    return sorted(found)

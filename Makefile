@@ -12,7 +12,7 @@ ps:
 logs:
 	$(COMPOSE) logs --tail=100
 
-.PHONY: setup runner test lint gates
+.PHONY: setup runner test lint gates control chaos
 setup:
 	uv sync
 runner:
@@ -24,4 +24,10 @@ lint:
 	.venv/bin/ruff format --check src tests
 # The main table: the same repairs through three gates, on seeds that were not used while building.
 gates: runner
-	.venv/bin/python -m countersign.bench.gates --workers 4 --seeds 101 102 103 104 105 106 107 108
+	.venv/bin/python -m countersign.bench.gates --workers 4 --seeds 201 202 203 204 205 206 207 208
+# The Java control plane, with its tests.
+control:
+	cd control-plane && mvn -q -B verify
+# Kills services at every dangerous moment. Needs `make up`, `make runner` and `make control`. No AI.
+chaos:
+	.venv/bin/python -m countersign.bench.chaos
