@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "nessie",
+      "credentials": [{"accessKey": "nessie-dev", "secretKey": "nessie-dev-secret"}],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    {
+      "name": "runner",
+      "credentials": [{"accessKey": "runner-dev", "secretKey": "runner-dev-secret"}],
+      "actions": ["Read:lake", "Write:lake", "List:lake"]
+    }
+  ]
+}

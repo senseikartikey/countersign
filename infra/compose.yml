@@ -1,0 +1,84 @@
+# Countersign local stack. Every port is bound to 127.0.0.1.
+name: countersign
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d countersign"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.59
+    command: server -dir=/data -ip=seaweedfs -ip.bind=0.0.0.0 -s3 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=256
+    ports: ["127.0.0.1:8333:8333"]
+    volumes:
+      - s3:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # Creates the bucket once, then exits.
+  bucket:
+    image: chrislusf/seaweedfs:4.59
+    depends_on:
+      seaweedfs: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for i in $$(seq 1 20); do
+          echo "s3.bucket.create -name lake" | weed shell -master=seaweedfs:9333 && break
+          sleep 2
+        done
+        echo "s3.bucket.list" | weed shell -master=seaweedfs:9333 | grep -q lake
+
+  nessie:
+    image: ghcr.io/projectnessie/nessie:0.110.2
+    mem_limit: 1g  # Nessie sizes its cache from available memory
+    depends_on:
+      postgres: {condition: service_healthy}
+      bucket: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:19120:19120"]
+    environment:
+      nessie.version.store.type: JDBC2
+      nessie.version.store.persist.jdbc.datasource: postgresql
+      quarkus.datasource.postgresql.jdbc.url: jdbc:postgresql://postgres:5432/nessie
+      quarkus.datasource.postgresql.username: postgres
+      quarkus.datasource.postgresql.password: ${POSTGRES_PASSWORD}
+      nessie.catalog.default-warehouse: lake
+      nessie.catalog.warehouses.lake.location: s3://lake/
+      nessie.catalog.service.s3.default-options.region: us-east-1
+      nessie.catalog.service.s3.default-options.path-style-access: "true"
+      nessie.catalog.service.s3.default-options.endpoint: http://seaweedfs:8333/
+      nessie.catalog.service.s3.default-options.external-endpoint: http://127.0.0.1:8333/
+      nessie.catalog.service.s3.default-options.access-key: urn:nessie-secret:quarkus:nessie.catalog.secrets.access-key
+      nessie.catalog.secrets.access-key.name: ${S3_NESSIE_KEY}
+      nessie.catalog.secrets.access-key.secret: ${S3_NESSIE_SECRET}
+    healthcheck:
+      test: "exec 3<>/dev/tcp/localhost/9000 && echo -e 'GET /q/health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '200 OK'"
+      interval: 5s
+      timeout: 2s
+      retries: 30
+
+  temporal:
+    image: temporalio/temporal:1.11.0
+    command: server start-dev --ip 0.0.0.0 --db-filename /data/temporal.db
+    user: root
+    ports: ["127.0.0.1:7233:7233", "127.0.0.1:8233:8233"]
+    volumes: ["temporal:/data"]
+
+volumes:
+  pg:
+  s3:
+  temporal:
