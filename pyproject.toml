@@ -5,6 +5,8 @@ description = "An agent proposes data fixes. Something else has to prove them."
 requires-python = ">=3.12,<3.14"
 dependencies = [
   "duckdb==2.0.1",
+  "jsonschema>=4.23",
+  "mcp==2.4.1",
   "numpy>=2.1",
   "pyarrow>=18",
   "requests>=2.32",
@@ -31,3 +33,4 @@ extend-exclude = ["spikes"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # the formatter wraps code; long SQL and prose stay readable

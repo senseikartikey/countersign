@@ -15,13 +15,14 @@ IMAGE = "countersign-runner"
 
 @dataclass(frozen=True)
 class RunResult:
-    ok: bool
+    ok: bool  # every table was built and every test passed
+    built: bool = False  # every table was built, whatever the tests said
     failures: list[str] = field(default_factory=list)  # names of failed models, seeds and tests
     log: str = ""
     timed_out: bool = False
 
 
-def command(name: str, project: Path, work: Path, verb: str) -> list[str]:
+def command(name: str, project: Path, work: Path) -> list[str]:
     return [
         "docker", "run", "--rm", "--name", name,
         "--network", "none",
@@ -30,14 +31,15 @@ def command(name: str, project: Path, work: Path, verb: str) -> list[str]:
         "--tmpfs", "/tmp", "--tmpfs", "/home/runner/.dbt:mode=1777",
         "-e", "WAREHOUSE_FILE=/work/warehouse.duckdb",
         "-v", f"{project.resolve()}:/project:ro", "-v", f"{work.resolve()}:/work", "-w", "/project",
-        IMAGE, verb, "--profiles-dir", ".", "--target-path", "/work/target", "--log-path", "/work/logs",
+        IMAGE, "build", "--profiles-dir", ".", "--target-path", "/work/target", "--log-path", "/work/logs",
     ]  # fmt: skip
 
 
-def run_dbt(project: Path, warehouse: Path, *, verb: str = "build", timeout_s: int = 180) -> RunResult:
-    """Run dbt on a copy of `warehouse`; copy the result back only if every model and test passed or tests alone failed.
+def run_dbt(project: Path, warehouse: Path, *, timeout_s: int = 180) -> RunResult:
+    """Build and test `project` on a copy of `warehouse`, and copy the result back if every table was built.
 
-    `verb="run"` skips tests. The original file is never opened by the container.
+    A failing test does not stop the copy (the caller sees it in `failures`). A failing model does.
+    The original file is never opened by the container.
     """
     # Colima shares the home folder with its VM, not the system temp folder.
     root = Path.home() / ".cache" / "countersign" / "runs"
@@ -50,7 +52,7 @@ def run_dbt(project: Path, warehouse: Path, *, verb: str = "build", timeout_s: i
         copy.chmod(0o666)
         name = f"countersign-run-{uuid.uuid4().hex[:12]}"
         try:
-            p = subprocess.run(command(name, project, work, verb), capture_output=True, text=True, timeout=timeout_s)
+            p = subprocess.run(command(name, project, work), capture_output=True, text=True, timeout=timeout_s)
         except subprocess.TimeoutExpired:
             subprocess.run(["docker", "kill", name], capture_output=True)
             return RunResult(False, log="timed out", timed_out=True)
@@ -63,6 +65,6 @@ def run_dbt(project: Path, warehouse: Path, *, verb: str = "build", timeout_s: i
         built = not any(f.startswith(("model.", "seed.")) for f in failures)
         if built:
             shutil.copyfile(copy, warehouse)
-        return RunResult(p.returncode == 0 and not failures, failures, log)
+        return RunResult(p.returncode == 0 and not failures, built, failures, log)
     finally:
         shutil.rmtree(work, ignore_errors=True)

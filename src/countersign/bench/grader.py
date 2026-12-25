@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import shutil
+import subprocess
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import duckdb
+
+from ..contracts import Proposal
+from ..runner.dbt import run_dbt
 
 KEYS = ("facility_code", "service_date")
 TOLERANCE = 1e-6
@@ -53,3 +59,48 @@ def compare_gold(actual: Path, expected: Path) -> GoldDiff:
     con.close()
     hit = [c for c, n in zip(values, counts, strict=True) if n]
     return GoldDiff(sum(counts) + dup, rows + dup, hit, str(first) if first else None)
+
+
+@dataclass(frozen=True)
+class Score:
+    correct: bool  # right outcome and, for a patch, gold equal to the twin
+    outcome: str
+    outcome_right: bool
+    root_cause_right: bool
+    gold_right: bool | None = None  # None when there was no patch to check
+    note: str = ""
+
+
+def _table(name: str) -> str:
+    """bronze.raw_x, models/silver/x.sql and x are all the same place."""
+    return name.strip().lower().rsplit("/", 1)[-1].removesuffix(".sql").removesuffix(".csv").rsplit(".", 1)[-1]
+
+
+def apply_patch(pipeline: Path, patch: str, into: Path) -> bool:
+    """Put `pipeline` with `patch` applied in the new folder `into`. False if the patch does not apply."""
+    subprocess.run(["git", "clone", "-q", str(pipeline), str(into)], check=True)
+    done = subprocess.run(["git", "apply", "-"], cwd=into, input=patch, text=True, capture_output=True)
+    return done.returncode == 0
+
+
+def grade(proposal: Proposal | None, truth: dict, pipeline: Path, warehouse: Path, twin: Path) -> Score:
+    """Rebuild the patch from the diff alone, and compare gold with the twin."""
+    if proposal is None:
+        return Score(False, "none", False, False, note="nothing was submitted")
+    outcome_right = proposal.outcome == truth["outcome"]
+    cause_right = _table(proposal.root_cause) == _table(truth["root_cause"])
+    if proposal.outcome != "patch":
+        return Score(outcome_right, proposal.outcome, outcome_right, cause_right)
+    root = Path.home() / ".cache" / "countersign" / "grade"
+    root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=root) as tmp:
+        project, copy = Path(tmp) / "pipeline", Path(tmp) / "warehouse.duckdb"
+        if not apply_patch(pipeline, proposal.patch, project):
+            return Score(False, "patch", outcome_right, cause_right, False, "the patch does not apply")
+        shutil.copyfile(warehouse, copy)
+        run = run_dbt(project, copy)
+        if not run.built:
+            return Score(False, "patch", outcome_right, cause_right, False, "the patched project does not build")
+        diff = compare_gold(copy, twin)
+        note = "" if diff.same else f"{diff.cells} gold values still wrong in {', '.join(diff.columns)}"
+        return Score(outcome_right and diff.same, "patch", outcome_right, cause_right, diff.same, note)

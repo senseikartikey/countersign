@@ -30,3 +30,9 @@ def test_only_the_benchmark_imports_the_benchmark():
 
 def test_the_check_itself_works():
     assert "countersign.runner.dbt" in imports(SRC / "bench" / "scenario.py")
+
+
+def test_the_agent_can_reach_only_the_contracts_and_itself():
+    for path in (SRC / "agent").rglob("*.py"):
+        ours = {i for i in imports(path) if i.startswith("countersign.")}
+        assert all(i.startswith(("countersign.contracts", "countersign.agent")) for i in ours), path.name

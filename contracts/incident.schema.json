@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "incident.schema.json",
+  "title": "Incident",
+  "description": "A symptom the detector noticed. It never says what the cause might be.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "facility_code", "metric", "first_day", "last_day", "check", "summary"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^inc-[a-z0-9-]+$"},
+    "facility_code": {"type": "string"},
+    "metric": {"type": "string"},
+    "first_day": {"type": "string", "format": "date"},
+    "last_day": {"type": "string", "format": "date"},
+    "check": {"enum": ["control_totals", "level_shift", "history_changed"]},
+    "summary": {"type": "string"}
+  }
+}
