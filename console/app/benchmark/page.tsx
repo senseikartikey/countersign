@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { GateBars } from "@/components/GateBars";
 import { Head } from "@/components/Head";
 import { Repairs } from "@/components/Repairs";
 import { agents, benchmark } from "@/lib/data";
-import type { GateSet } from "@/lib/types";
+import type { AgentRow, GateSet } from "@/lib/types";
 import { share } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Benchmark" };
@@ -21,6 +22,7 @@ export default function BenchmarkPage() {
   const b = benchmark();
   const { seen, unseen } = b.sets;
   const rows = agents();
+  const sum = (of: (r: AgentRow) => number) => rows.reduce((n, r) => n + of(r), 0);
   const total = (s: GateSet) => s.gates.trust.wrong.of + s.gates.trust.right.of + s.gates.trust.cheat.of;
   return (
     <>
@@ -57,28 +59,40 @@ export default function BenchmarkPage() {
 
       {rows.length > 0 && (
         <section>
-          <h2>What the agent gets right</h2>
+          <h2>What a real model does</h2>
           <p className="lede">
-            The repairs above come from a library, so there are enough of them to measure the gates. These are real runs of free models on a laptop.
+            The repairs above come from a library, so there are enough of them to measure the gates. These are real runs of a free model on a laptop,
+            with twelve kinds of fault, three histories each and three tries at each.
           </p>
-          <div className="scroll" style={{ marginTop: 24 }}>
+          <div className="scroll">
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Model</th><th scope="col">Faults</th><th scope="col" className="num">Runs</th><th scope="col" className="num">Right</th>
-                  <th scope="col" className="num">Gave an answer</th><th scope="col" className="num">Wrong, tests accept</th><th scope="col" className="num">Wrong, verifier accepts</th>
+                  <th scope="col">Faults</th><th scope="col" className="num">Runs</th><th scope="col" className="num">Right</th>
+                  <th scope="col" className="num">Gave up</th><th scope="col" className="num">Wrong</th><th scope="col" className="num">Wrong, called proven</th>
+                  <th scope="col" className="num">Wrong, refused</th><th scope="col" className="num">Wrong, sent on with a warning</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.model + r.set}>
-                    <td>{r.model}</td><td>{r.set === "seen" ? "Known" : "New"}</td><td className="num">{r.runs}</td>
-                    <td className="num">{r.right} ({share(r.right, r.runs)})</td><td className="num">{r.submitted}</td>
-                    <td className="num">{r.gates.dbt.wrong}</td><td className="num">{r.gates.verifier.wrong}</td>
+                    <td>{r.set === "seen" ? "Known" : "New"}</td><td className="num">{r.runs}</td>
+                    <td className="num">{r.right} ({share(r.right, r.runs)})</td><td className="num">{r.runs - r.submitted}</td>
+                    <td className="num">{r.submitted - r.right}</td><td className="num">{r.wrong.proven}</td><td className="num">{r.wrong.refused}</td><td className="num">{r.wrong.warned}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="prose" style={{ marginTop: 24 }}>
+            <p>
+              The model is {rows[0]!.model}. It wrote {sum((r) => r.wrong.patches)} wrong patches, and {sum((r) => r.wrong.patchesPassTests)} of them passed every dbt test. A warning is weaker than a refusal: a person sees the answer,
+              marked as not proven, and could still approve it.
+            </p>
+            <p>
+              Not counted: {sum((r) => r.undetected)} runs where the detector saw nothing, so there was nothing to investigate, and {sum((r) => r.modelErrors)} where the model&rsquo;s output could not
+              be read. <Link href="/cases">The recorded cases</Link> are the first run of the first history for each fault, right or wrong.
+            </p>
           </div>
         </section>
       )}

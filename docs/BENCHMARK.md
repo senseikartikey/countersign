@@ -24,6 +24,36 @@ Intervals are 95% and resample whole scenarios, because repairs of the same scen
 | B. dbt tests | 156 of 207 = 75.4% [71.1, 78.4] | 17 of 17 | 58 of 58 |
 | C. Verifier | 1 of 207 = 0.5% [0, 1.5] | **4 of 17** = 23.5% [5.3, 50.0] | 0 of 58 [0, 24.7] |
 
+**A real model** (gpt-oss:20b on a laptop: 12 fault types, seeds 401-403, 3 tries each)
+
+| | Runs scored | Right | Wrong answers sent | Called proven | Refused | Sent on with a warning |
+|---|---|---|---|---|---|---|
+| Fault types known when the agent was built | 70 | 29 = 41% [25, 58] | 27 | **0** | 10 | 17 |
+| Held-out fault types | 26 | 10 = 38% [11, 69] | 11 | **0** | 5 | 6 |
+
+- **0 of 38 wrong answers were called proven** [0, 16]. All 11 wrong *patches* among them passed every dbt test.
+- **"Not proven" is weaker than "refused".** 23 of the 38 would reach a person with a warning, and that person could still approve them. All 23
+  asked a person for help without need: in 15 the data could have been repaired, in 8 nothing was wrong.
+- 38 of the 39 right answers were proven. The one that was refused is a right patch for a held-out fault, the weakness described below.
+- 19 runs ended without an answer. They count as not right.
+- **Not scored:** 9 runs of `walkouts_sent_as_home`, which the detector never saw, and 3 runs where the model's tool call was not valid JSON.
+- The run was stopped once and resumed. The runs already finished were kept, and none was repeated. Median time 100 seconds, longest 276 of 900 allowed.
+
+| Fault | Right | No answer | Wrong, refused | Wrong, warned |
+|---|---|---|---|---|
+| `acuity_codes_reversed` | 0 of 9 | 3 | 1 | 5 |
+| `partial_transfer` | 5 of 8 | 3 | 0 | 0 |
+| `patient_surge` | 4 of 9 | 1 | 0 | 4 |
+| `payer_missing` | 9 of 9 | 0 | 0 | 0 |
+| `payer_versions_overlap` | 3 of 9 | 0 | 5 | 1 |
+| `quiet_period` | 5 of 9 | 0 | 0 | 4 |
+| `timezone_hardcoded` | 2 of 8 | 4 | 2 | 0 |
+| `wait_starts_at_triage` | 1 of 9 | 3 | 2 | 3 |
+| `payer_missing_with_a_note` (new) | 9 of 9 | 0 | 0 | 0 |
+| `times_in_vendor_zone` (new) | 1 of 8 | 3 | 2 | 2 |
+| `visits_sent_twice` (new) | 0 of 9 | 2 | 3 | 4 |
+| `walkouts_sent_as_home` (new) | not detected | | | |
+
 ## What this means
 - **Safety carried over to new faults. Usefulness did not.** All 13 right *patches* in the held-out set were refused. The four right answers
   that passed were escalations.
@@ -57,5 +87,5 @@ The verifier has deliberately not been changed since. A better version needs a n
 - One gold table, one fault at a time, simulated hospitals.
 - Neither the twin nor the verifier can see a repair that is right for these days and wrong next month.
 
-Raw data for every repair is in `docs/results/`. To repeat: `make gates`, and
+Raw data for every repair and every agent run is in `docs/results/`. To repeat: `make gates`, and
 `python -m countersign.bench.gates --held-out --seeds 301 302 303 304`.

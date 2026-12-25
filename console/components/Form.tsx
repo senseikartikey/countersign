@@ -35,7 +35,7 @@ export function Form(p: Props) {
         ) : (
           <p className="small" role="status">
             {(choice === "approve") === p.right ? "Right, but you signed without reading. " : "The repair was right, and you signed without reading it. "}
-            The agent got {p.wrongOnes} of these {p.cases} cases wrong. <Link href={`/cases/${p.case}`}>Read this one</Link>
+            The agent got only {p.cases - p.wrongOnes} of these {p.cases} cases right. <Link href={`/cases/${p.case}`}>Read this one</Link>
           </p>
         )}
       </div>

@@ -3,10 +3,12 @@ import { CaseList, caseSignatures } from "@/components/CaseList";
 import { Form } from "@/components/Form";
 import { Through } from "@/components/Through";
 import { Walk, type Stop } from "@/components/Walk";
-import { benchmark, diagram, featured, quoted, replays } from "@/lib/data";
+import { agents, benchmark, diagram, featured, quoted, replays } from "@/lib/data";
 import { checkName, day, hospital, value } from "@/lib/words";
 
-const QUOTE = "Exactly 31 duplicates. So visits count 125 + 31 = 156.";
+const QUOTE = "Exactly 48 duplicates. So the bug is overlapping payer validity for MCD starting 2026-04-27.";
+/** The day the agent looked at in that step. */
+const DAY = "2026-04-29";
 
 export default function Home() {
   const cases = replays();
@@ -16,16 +18,19 @@ export default function Home() {
   const proposal = shown.packet.proposals[0]!.body;
   const verdict = shown.packet.verdicts[0]!.body;
   const steps = shown.transcripts["1"]!.steps.length;
-  const first = shown.answer.changes.series.find((p) => p.day === symptom.first_day)!;
+  const first = shown.answer.changes.series.find((p) => p.day === DAY)!;
   const said = value(first.before, symptom.metric);
   const now = value(first.after, symptom.metric);
+  const twice = first.before! - first.after!;
+  const runs = agents().reduce((a, r) => ({ all: a.all + r.runs, right: a.right + r.right, proven: a.proven + r.wrong.proven, warned: a.warned + r.wrong.warned, refused: a.refused + r.wrong.refused }), { all: 0, right: 0, proven: 0, warned: 0, refused: 0 });
+  const wrong = runs.proven + runs.warned + runs.refused;
 
   const stops: Stop[] = [
     {
       who: "machine", title: "The report looks wrong. Every test is green.", nodes: ["detector", "control"], edges: ["open"],
       body: (
         <>
-          <p>A detector compares the daily report with the counts each hospital sends. For {day(symptom.first_day, true)} they disagree, and nothing in the pipeline has failed.</p>
+          <p>A detector compares the daily report with the counts each hospital sends. For {day(DAY, true)} they disagree, and nothing in the pipeline has failed.</p>
           <div className="copy slip"><dl className="filled"><div><dt>Report</dt><dd>{said} arrivals</dd></div><div><dt>Hospital</dt><dd>{now} arrivals</dd></div><div><dt>dbt tests</dt><dd>all pass</dd></div></dl></div>
         </>
       ),
@@ -43,7 +48,7 @@ export default function Home() {
       who: "agent", title: "It tries a repair on a copy", nodes: ["agent", "sandbox"], edges: ["try"],
       body: (
         <>
-          <p>A second Medicaid record had arrived without closing the first, so 31 visits were counted twice. The patch builds and the tests pass.</p>
+          <p>A second Medicaid record had arrived without closing the first, so {twice} visits that day were counted twice. The patch builds and the tests pass.</p>
           <div className="copy slip agent"><dl className="filled"><div><dt>Build</dt><dd>succeeded</dd></div><div><dt>dbt tests</dt><dd>all pass</dd></div><div><dt>Proven</dt><dd>nothing yet</dd></div></dl></div>
           <p>The tests were green before the repair too. They cannot tell a right number from a wrong one.</p>
         </>
@@ -100,7 +105,7 @@ export default function Home() {
             <div className="row"><a className="button" href="#follow">Follow one error</a><Link className="button plain" href="/benchmark">See how often it is wrong</Link></div>
           </div>
           <Form
-            case={shown.id} place={hospital(symptom.facility_code)} day={day(symptom.first_day, true)} said={said} true={now}
+            case={shown.id} place={hospital(symptom.facility_code)} day={day(DAY, true)} said={said} true={now}
             signs={caseSignatures(shown)} right={shown.answer.right} wrongOnes={cases.filter((c) => !c.answer.right).length} cases={cases.length}
           />
         </section>
@@ -120,6 +125,10 @@ export default function Home() {
           <p className="prose">
             Safe is not the same as useful. On those new faults the verifier also refused all 13 patches that were right; the four answers it let through only asked a person for help. It trusts what
             the hospital sends, and here the hospital was the one in error. <Link href="/benchmark">The benchmark has both sides.</Link>
+          </p>
+          <p className="prose">
+            Those repairs came from a library. A real model, in {runs.all} scored runs, was right {runs.right} times and sent {wrong} wrong answers. The verifier
+            called {runs.proven === 0 ? "none" : runs.proven} of them proven: it refused {runs.refused} and passed {runs.warned} to a person, marked as not proven.
           </p>
         </section>
 

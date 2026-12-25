@@ -26,6 +26,9 @@ Then four kinds of error it had never seen, written after its code was frozen, r
 **It stayed safe and stopped being useful.** It refused all 13 right patches, because it takes what a hospital sends as the truth, and in these cases the hospital was
 wrong. I left it that way: changing it now would only show that I can fit a test. Intervals, method and limits are in [BENCHMARK.md](docs/BENCHMARK.md).
 
+A real model on a laptop (gpt-oss:20b) was right in 39 of 96 scored runs. It also sent 38 wrong answers, and **the verifier called none of them proven**: it
+refused 15 and passed 23 to a person, marked as not proven. All 11 wrong patches among them had passed every dbt test.
+
 ## How it works
 ![Map of the system: the agent proposes, the verifier proves, a person decides, and only the control plane merges](docs/diagrams/system.svg)
 

@@ -2,6 +2,15 @@
 
 Newest entry on top. One entry per meaningful unit of work, especially anything that broke.
 
+## 2026-12-25: The full agent run, and a new face for the site
+**Did**: 108 runs of gpt-oss:20b, unattended. Right in 39 of 96 scored runs; 38 wrong answers, none called proven, 23 of them passed to a person with a
+warning. New design for the site and the console: a three-part form, a walk through one real case, six diagrams drawn with Archify.
+**Issue 1**: "The verifier stopped all 38" was the tempting sentence, and it is false: it refused 15. **Fix**: The export now counts refused and warned
+apart, and every page that shows the zero shows the 23 too.
+**Issue 2**: The new blue band and the form labels had the same CSS class name, so the labels on the benchmark page turned blue. Found by looking at the page.
+**Issue 3**: Signing on the home page drew no signature, because the component took "the third signer" to mean "the person". **Fix**: It looks at the role.
+**Lesson**: Before writing down a perfect score, check what the other outcomes were.
+
 ## 2026-12-25: M6, events over Kafka and one trace per incident
 **Did**: Ingest service (Spring, Kafka) with contract checks and a dead-letter topic, a pipeline run on `main`, OpenTelemetry through Java and
 Python, a Grafana dashboard. Events sent twice, shuffled, broken, through a kill and through an outage all give the same gold.

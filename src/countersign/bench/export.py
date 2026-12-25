@@ -154,11 +154,18 @@ def _agents(folders: list[Path]) -> list[dict]:
             if not scored:
                 continue
             sent = [s for s in scored if s["ended"] == "submitted"]
+            wrong = [s for s in sent if not s["score"]["correct"]]
+            patches = [s for s in wrong if s["score"]["outcome"] == "patch"]
             tally = lambda ok, sent=sent: {"right": sum(ok(s) and s["score"]["correct"] for s in sent),  # noqa: E731
                                            "wrong": sum(ok(s) and not s["score"]["correct"] for s in sent)}  # fmt: skip
             out.append({"model": model, "set": kind, "runs": len(scored), "scenarios": len({s["scenario"] for s in scored}),
                         "undetected": sum(s["ended"] == "undetected" for s in mine),
                         "right": sum(s["score"]["correct"] for s in scored), "submitted": len(sent),
+                        "modelErrors": sum(s["ended"] == "model_error" for s in mine),
+                        "wrong": {"proven": sum(s["verdict"] == "PASS" for s in wrong),
+                                  "warned": sum(s["verdict"] == "INCONCLUSIVE" for s in wrong),
+                                  "refused": sum(s["verdict"] == "REJECT" for s in wrong),
+                                  "patches": len(patches), "patchesPassTests": sum(bool(s["score"]["dbt_ok"]) for s in patches)},
                         "medianSeconds": float(np.median([s["seconds"] for s in scored])),
                         "gates": {"trust": tally(lambda s: True), "dbt": tally(lambda s: s["score"]["dbt_ok"] is not False),
                                   "verifier": tally(lambda s: s["verdict"] == "PASS")}})  # fmt: skip

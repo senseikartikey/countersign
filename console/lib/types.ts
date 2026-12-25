@@ -110,6 +110,9 @@ export type AgentRow = {
   undetected: number;
   right: number;
   submitted: number;
+  modelErrors: number;
+  /** What the verifier said about the wrong answers. "warned" ones reach a person, marked as not proven. */
+  wrong: { proven: number; warned: number; refused: number; patches: number; patchesPassTests: number };
   medianSeconds: number;
   gates: Record<GateName, { right: number; wrong: number }>;
 };
