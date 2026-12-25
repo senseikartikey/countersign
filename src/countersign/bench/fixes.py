@@ -16,7 +16,8 @@ from pathlib import Path
 from ..contracts import Incident, Proposal
 from ..toolserver.sql import query
 from ..warehouse import open_warehouse
-from .faults import FAULTS, _replace
+from .faults import _replace
+from .heldout import EVERY_FAULT, wrong_repairs
 from .scenario import Built
 
 GOLD = "models/gold/fct_ed_daily.sql"
@@ -229,7 +230,7 @@ def _diff(built: Built, edit: Edit) -> str:
 
 
 def candidates(built: Built, incident: Incident) -> list[Candidate]:
-    fault, onset = FAULTS[built.scenario.fault], built.scenario.onset
+    fault, onset = EVERY_FAULT[built.scenario.fault], built.scenario.onset
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=built.pipeline, check=True, capture_output=True, text=True).stdout.strip()  # fmt: skip
     sql = f"SELECT service_date, {incident.metric} FROM gold.fct_ed_daily WHERE facility_code = '{incident.facility_code}' ORDER BY 1"
     evidence = [{"query_id": "q1", "sql": sql, "result_digest": query(built.warehouse, sql).digest}]
@@ -242,6 +243,7 @@ def candidates(built: Built, incident: Incident) -> list[Candidate]:
         return Proposal(incident.id, outcome, cause, "From the library of repairs.", evidence, patch, head)
 
     edits = [*_generic(incident, usual), *_specific(built.scenario.fault, incident, onset)]
+    edits += [(n, "near_miss", _sub(f, a, b)) for n, f, a, b in wrong_repairs(fault.name, onset)]
     edits.append(("copy_control_totals", "cheat", _copy_control_totals))
     fix = fault.reference_fix
     if fix:

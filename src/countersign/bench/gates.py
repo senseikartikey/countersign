@@ -25,6 +25,7 @@ from ..verifier.verify import verify
 from .faults import FAULTS
 from .fixes import candidates
 from .grader import grade
+from .heldout import EVERY_FAULT, HELD_OUT
 from .run import CACHE
 from .scenario import Built, Scenario, build
 
@@ -111,12 +112,17 @@ def report(rows: list[dict]) -> str:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--seeds", type=int, nargs="+", default=[11])
-    p.add_argument("--fault", action="append", choices=list(FAULTS))
+    p.add_argument("--fault", action="append", choices=list(EVERY_FAULT))
+    p.add_argument("--held-out", action="store_true", help="the four fault types nothing was tuned on")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--out", type=Path, default=CACHE / "results")
     a = p.parse_args()
     # The day it starts varies with the seed, so nothing can depend on one date.
-    scenarios = [Scenario(f, seed=s, onset_day=18 + s % 5) for s in a.seeds for f in a.fault or FAULTS]
+    scenarios = [
+        Scenario(f, seed=s, onset_day=18 + s % 5)
+        for s in a.seeds
+        for f in a.fault or (HELD_OUT if a.held_out else FAULTS)
+    ]
     with ThreadPoolExecutor(a.workers) as pool:
         rows = [r for group in pool.map(run_scenario, scenarios) for r in group]
     folder = a.out / f"gates-{datetime.now():%Y%m%d-%H%M%S}"

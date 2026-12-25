@@ -27,6 +27,7 @@ from ..verifier.verify import verify
 from .baselines import BASELINES
 from .faults import FAULTS
 from .grader import grade
+from .heldout import EVERY_FAULT, HELD_OUT
 from .scenario import Built, Scenario, build
 
 CACHE = Path.home() / ".cache" / "countersign"
@@ -103,7 +104,8 @@ def line(r: dict) -> str:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--model", action="append", required=True, help=f"{', '.join(BASELINES)}, or an Ollama model")
-    p.add_argument("--fault", action="append", choices=list(FAULTS))
+    p.add_argument("--fault", action="append", choices=list(EVERY_FAULT))
+    p.add_argument("--held-out", action="store_true", help="the four fault types nothing was tuned on")
     p.add_argument("--seeds", type=int, nargs="+", default=[1])
     p.add_argument("--repeats", type=int, default=1)
     p.add_argument("--out", type=Path, default=CACHE / "results")
@@ -111,7 +113,7 @@ def main() -> None:
     root = a.out / datetime.now().strftime("%Y%m%d-%H%M%S")
     results = []
     for seed in a.seeds:
-        for fault in a.fault or FAULTS:
+        for fault in a.fault or (HELD_OUT if a.held_out else FAULTS):
             built = build(Scenario(fault, seed=seed), CACHE / "bench")
             for name in a.model:
                 for repeat in range(1 if name in BASELINES else a.repeats):

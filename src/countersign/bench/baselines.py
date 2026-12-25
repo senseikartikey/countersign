@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 from ..agent.models import Scripted
-from .faults import FAULTS
+from .heldout import EVERY_FAULT
 from .scenario import Built
 
 LOOK = ("run_sql", {"sql": "SELECT facility_code, count(*) AS days FROM gold.fct_ed_daily GROUP BY 1 ORDER BY 1"})
@@ -19,7 +19,7 @@ def _submit(outcome: str, root_cause: str, explanation: str) -> tuple[str, dict]
 
 def oracle(built: Built) -> Scripted:
     """Knows the answer, but has to deliver it through the same tools as everyone else. Must score 100%."""
-    fault = FAULTS[built.scenario.fault]
+    fault = EVERY_FAULT[built.scenario.fault]
     steps = [LOOK]
     if fault.reference_fix:
         with tempfile.TemporaryDirectory() as tmp:

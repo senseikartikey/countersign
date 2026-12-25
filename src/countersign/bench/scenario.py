@@ -20,7 +20,7 @@ from ..runner.dbt import RunResult, run_dbt
 from ..simulator.bronze import CONTROL_TOTALS, write_bronze
 from ..simulator.world import DEFAULT_START, WorldConfig, simulate
 from ..warehouse import open_warehouse
-from .faults import FAULTS
+from .heldout import EVERY_FAULT
 
 PIPELINE = Path(__file__).resolve().parents[3] / "pipeline"
 IGNORED = shutil.ignore_patterns("target", "logs", "dbt_packages", ".git", ".user.yml")
@@ -66,7 +66,7 @@ def commit(repo: Path, message: str, when: date) -> None:
 
 
 def _pipeline_repo(dest: Path, scenario: Scenario) -> None:
-    fault = FAULTS[scenario.fault]
+    fault = EVERY_FAULT[scenario.fault]
     shutil.copytree(PIPELINE, dest, ignore=IGNORED)
     subprocess.run(["git", "init", "-q", "-b", "main"], cwd=dest, check=True)
     commit(dest, "Emergency department analytics", DEFAULT_START - timedelta(days=30))
@@ -84,7 +84,7 @@ def _must_pass(result: RunResult, what: str) -> None:
 
 
 def build(scenario: Scenario, root: Path) -> Built:
-    fault = FAULTS[scenario.fault]
+    fault = EVERY_FAULT[scenario.fault]
     here = root / scenario.id
     shutil.rmtree(here, ignore_errors=True)
     visible, answer = here / "visible", here / "answer"
