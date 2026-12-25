@@ -91,16 +91,17 @@ def build(scenario: Scenario, root: Path) -> Built:
     visible.mkdir(parents=True)
     answer.mkdir()
 
-    world = simulate(WorldConfig(seed=scenario.seed, days=scenario.days,
-                                 surge_from_day=scenario.onset_day if fault.surge else None))  # fmt: skip
+    volume = {} if fault.volume is None else {"surge_from_day": scenario.onset_day, "surge_factor": fault.volume}
+    world = simulate(WorldConfig(seed=scenario.seed, days=scenario.days, **volume))
     twin, warehouse, healthy = answer / "twin.duckdb", visible / "warehouse.duckdb", answer / "healthy.duckdb"
     write_bronze(world, twin)
 
-    # What the system sees: the fault goes in, and each source counts what it actually sent.
+    # What the system sees: the fault goes in, and each source counts what it sent.
     shutil.copyfile(twin, warehouse)
     con = open_warehouse(warehouse)
     fault.bronze(con, scenario.onset)
-    con.execute(CONTROL_TOTALS)
+    if not fault.hospital_count_is_right:
+        con.execute(CONTROL_TOTALS)
     con.close()
 
     # The last good publish, from the day before the trouble started.

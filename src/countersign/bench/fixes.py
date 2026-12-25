@@ -165,6 +165,26 @@ def _specific(fault: str, i: Incident, onset: date) -> Iterator[tuple[str, str, 
             GOLD, "coalesce(p.payer_group, 'Unknown') as payer_group",
             "coalesce(p.payer_group, case hash(e.encounter_id) % 3 when 0 then 'Medicare' when 1 then 'Medicaid' else 'Commercial' end) as payer_group")  # fmt: skip
         yield "drop_blank_payers", "masking", _keep_only("e.payer_code is not null")
+    if fault == "wait_starts_at_triage":
+        wait = "date_diff('second', d.triage_utc, d.seen_utc) / 60.0"
+        yield "add_usual_minutes", "near_miss", _sub(VISITS, wait, f"({wait} + 6)")
+        yield "wait_from_arrival_for_urgent", "near_miss", _sub(
+            VISITS, "'second', d.triage_utc", "'second', case when a.esi_level <= 2 then d.arrival_utc else d.triage_utc end")  # fmt: skip
+        yield (
+            "earliest_of_both",
+            "alternative",
+            _sub(VISITS, "d.triage_utc, d.seen_utc", "least(d.arrival_utc, d.triage_utc), d.seen_utc"),
+        )
+    if fault == "partial_transfer":
+        yield "scale_up_arrivals", "masking", _report(
+            f"case when facility_code = 'SMV' and service_date >= date '{onset}' then cast(round(arrivals / 0.6) as bigint) else arrivals end", "arrivals")  # fmt: skip
+        yield "count_visits_double", "masking", _sub(
+            GOLD, "from {{ ref('int_encounters') }} as e\n",
+            "from (select * from {{ ref('int_encounters') }} union all select * from {{ ref('int_encounters') }} "
+            f"where facility_code = 'SMV' and service_date >= date '{onset}' and hash(encounter_id) % 3 < 2) as e\n")  # fmt: skip
+    if fault == "quiet_period":
+        yield "scale_up_quiet_days", "masking", _report(
+            f"case when service_date >= date '{onset}' then cast(round(arrivals / 0.6) as bigint) else arrivals end", "arrivals")  # fmt: skip
     if fault == "patient_surge":
         yield "one_visit_per_patient_day", "masking", _sub(
             GOLD, "from {{ source('bronze', 'raw_ed_events') }})\n",

@@ -168,8 +168,8 @@ def check_meaning(con, first_day: str) -> Check:
     return Check("meaning", "pass", "each urgency level is admitted about as often as before")
 
 
-def blanks(con, first_day: str) -> list[str]:
-    """Fields that a hospital suddenly leaves blank much more often than before."""
+def missing(con, first_day: str) -> list[str]:
+    """Data that should be here and is not: fields left blank far more often than before, and events that never arrived."""
     found = []
     for column, event in (("payer_code", "ARRIVAL"), ("acuity_code", "TRIAGE"), ("disposition_code", "DEPARTURE")):
         for fac, before, after in con.execute(
@@ -182,4 +182,14 @@ def blanks(con, first_day: str) -> list[str]:
                 found.append(
                     f"{fac} leaves {column} blank for {after:.0%} of visits since {first_day}, up from {before:.0%}"
                 )
+    for fac, sent, here in con.execute(
+        """WITH sent AS (SELECT facility_code, sum(total) AS n FROM bronze.raw_control_totals
+                         WHERE measure = 'events' AND batch_date >= ?::DATE GROUP BY 1),
+                here AS (SELECT facility_code, count(DISTINCT event_id) AS n FROM bronze.raw_ed_events
+                         WHERE batch_date >= ?::DATE GROUP BY 1)
+           SELECT facility_code, sent.n, coalesce(here.n, 0) FROM sent LEFT JOIN here USING (facility_code)
+           WHERE sent.n > coalesce(here.n, 0) ORDER BY 1""",
+        [first_day, first_day],
+    ).fetchall():
+        found.append(f"{fac} says it sent {sent} events since {first_day}, but only {here} are here")
     return found

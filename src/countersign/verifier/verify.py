@@ -124,14 +124,14 @@ def _verify_claim(incident, proposal, warehouse) -> list[Check]:
     """No patch: test the claim that nothing is wrong, or that nothing can be done."""
     con = open_warehouse(warehouse, read_only=True)
     try:
-        missing = data.blanks(con, incident.first_day)
+        missing = data.missing(con, incident.first_day)
         checks = [check_evidence(proposal, warehouse)]
         if proposal.outcome == "escalate":
             found = Check("missing_data", "pass", "; ".join(missing)) if missing else Check(
-                "missing_data", "unsure", "no field went missing, so this may be repairable after all")  # fmt: skip
+                "missing_data", "unsure", "nothing went missing, so this may be repairable after all")  # fmt: skip
             return [*checks, found]
         complete = Check("missing_data", "fail", "; ".join(missing)) if missing else Check(
-            "missing_data", "pass", "no field is blank more often than before")  # fmt: skip
+            "missing_data", "pass", "nothing is blank or lost that was here before")  # fmt: skip
         return [
             *checks,
             complete,

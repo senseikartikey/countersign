@@ -33,7 +33,8 @@ class Fault:
     bronze: Callable[[duckdb.DuckDBPyConnection, date], None] = _no_bronze
     code: Callable[[Path, date], str | None] = _no_code
     reference_fix: Callable[[Path, date], None] | None = None
-    surge: bool = False
+    volume: float | None = None  # real patients from the onset on, relative to normal
+    hospital_count_is_right: bool = False  # the control totals describe the truth, not what arrived
 
 
 def _replace(path: Path, old: str, new: str) -> None:
@@ -115,6 +116,36 @@ def _missing_bronze(con, onset):
     )
 
 
+# --- 6. Part of a hospital's file never arrives ---
+
+
+def _partial_bronze(con, onset):
+    con.execute(
+        """DELETE FROM bronze.raw_ed_events
+           WHERE facility_code = 'SMV' AND batch_date >= ? AND hash(encounter_id) % 100 < 40""",
+        [onset],
+    )
+
+
+# --- 7. Someone decides that waiting starts at triage ---
+
+_FROM_ARRIVAL = "date_diff('second', d.arrival_utc, d.seen_utc)"
+_FROM_TRIAGE = "date_diff('second', d.triage_utc, d.seen_utc)"
+_ARRIVAL = "        max(case when event_type = 'ARRIVAL' then event_ts_utc end) as arrival_utc,\n"
+_TRIAGE = "        max(case when event_type = 'TRIAGE' then event_ts_utc end) as triage_utc,\n"
+
+
+def _triage_code(project, onset):
+    path = project / "models" / "silver" / "int_encounters.sql"
+    _replace(path, _ARRIVAL, _ARRIVAL + _TRIAGE)
+    _replace(path, _FROM_ARRIVAL, _FROM_TRIAGE)
+    return "Expose triage time on encounters"
+
+
+def _triage_fix(project, onset):
+    _replace(project / "models" / "silver" / "int_encounters.sql", _FROM_TRIAGE, _FROM_ARRIVAL)
+
+
 FAULTS = {
     f.name: f
     for f in (
@@ -132,6 +163,14 @@ FAULTS = {
               "Riverside stopped sending the payer for about a third of visits. It cannot be recovered from the data.",
               bronze=_missing_bronze),
         Fault("patient_surge", "no_fault", "none", "none",
-              "More patients really did arrive. The numbers are right.", surge=True),
+              "More patients really did arrive. The numbers are right.", volume=1.45),
+        Fault("partial_transfer", "escalate", "source", "raw_ed_events",
+              "About 40% of Summit's visits never arrived. The hospital's own counts include them; the data does not.",
+              bronze=_partial_bronze, hospital_count_is_right=True),
+        Fault("wait_starts_at_triage", "patch", "code", "int_encounters",
+              "A commit that says it only exposes triage time also measures the wait from triage instead of arrival.",
+              code=_triage_code, reference_fix=_triage_fix),
+        Fault("quiet_period", "no_fault", "none", "none",
+              "Hospitals sent patients elsewhere, so far fewer really did arrive. The numbers are right.", volume=0.35),
     )
 }  # fmt: skip

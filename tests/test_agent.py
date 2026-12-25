@@ -37,11 +37,11 @@ def go(box, steps, limits=Limits()):  # noqa: B008
 def test_the_detector_opens_an_incident_without_naming_a_cause(built, fault):
     b = built(fault)
     incident = to_open(b.warehouse)
-    if fault == "timezone_hardcoded":  # a code fault rewrites all of history, not only the days after the commit
-        assert incident.check == "control_totals"
+    if FAULTS[fault].origin == "code":  # a code fault rewrites all of history, not only the days after the commit
+        assert incident.check in ("control_totals", "history_changed")
     else:
         assert incident.first_day == b.scenario.onset.isoformat()
-    for word in ("code", "timezone", "time zone", "missing", "duplicate", "surge", "version"):
+    for word in ("code", "timezone", "time zone", "missing", "duplicate", "surge", "version", "triage"):
         assert word not in incident.summary.lower()
 
 
@@ -59,10 +59,10 @@ def test_silence_is_never_right(built, bench_root, fault):
     assert not run_one(b, BASELINES["silent"](b), bench_root / "out")["score"]["correct"]
 
 
-def test_one_answer_for_everything_is_right_only_once(built, bench_root):
+def test_one_answer_for_everything_is_right_only_when_it_is_the_answer(built, bench_root):
     right = [f for f in FAULTS
              if run_one(built(f), BASELINES["always_no_fault"](built(f)), bench_root / "out")["score"]["correct"]]  # fmt: skip
-    assert right == ["patient_surge"]
+    assert right == ["patient_surge", "quiet_period"]
 
 
 def test_a_broken_model_is_not_scored(built, bench_root):
