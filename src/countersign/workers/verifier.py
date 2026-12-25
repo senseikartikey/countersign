@@ -10,8 +10,10 @@ import os
 import subprocess
 from pathlib import Path
 
+import duckdb
 from temporalio import activity
 
+from ..changes import changes
 from ..contracts import Incident, Proposal
 from ..lake.tables import differences, publish, snapshot
 from ..verifier.verify import verify as run_checks
@@ -57,14 +59,24 @@ def _verify(request: dict) -> dict:
         warehouse, rebuilt = here / "warehouse.duckdb", here / "rebuilt.duckdb"
         snapshot(catalog, branch, warehouse, LAYERS)
         verdict = run_checks(incident, proposal, PIPELINE_REPO, warehouse, keep=rebuilt)
+        shown = _changes(incident, warehouse, rebuilt)
         if verdict.result == "REJECT" or proposal.outcome != "patch":
             catalog.delete(branch)
-            return {"verdict": verdict.to_dict(), "build": None}
+            return {"verdict": verdict.to_dict(), "build": None, "changes": shown}
         code_commit = _commit_patch(proposal, incident, branch, here)
         data_commit = publish(catalog, branch, rebuilt)
         build = {"code_base": code_base, "code_commit": code_commit, "data_base": data_base, "data_commit": data_commit,
                  "data_branch": branch}  # fmt: skip
-        return {"verdict": verdict.to_dict(), "build": build}
+        return {"verdict": verdict.to_dict(), "build": build, "changes": shown}
+
+
+def _changes(incident: Incident, before: Path, after: Path) -> dict | None:
+    """For the person who decides. A rebuild that cannot be shown must not stop the verdict from being saved."""
+    try:
+        return changes(incident, before, after if after.exists() else None)
+    except duckdb.Error as why:
+        activity.logger.warning("cannot show what changed: %s", why)
+        return None
 
 
 def _rebase(proposal: Proposal, onto: str, here: Path) -> Proposal:

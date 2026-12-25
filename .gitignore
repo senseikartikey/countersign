@@ -6,7 +6,13 @@ dbt_packages/
 logs/
 node_modules/
 .next/
+.next-console/
+console/out/
+*.tsbuildinfo
+next-env.d.ts
 .env
 .DS_Store
 .pytest_cache/
 spikes/m0/work/
+console/AGENTS.md
+console/CLAUDE.md

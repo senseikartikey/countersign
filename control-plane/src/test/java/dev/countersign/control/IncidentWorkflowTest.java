@@ -170,7 +170,7 @@ class IncidentWorkflowTest {
       log.add("verify");
       String result = verdicts.pop();
       String status = result.equals("REJECT") ? "fail" : "pass";
-      return new Verification(Map.of("result", result, "checks", List.of(Map.of("name", "history", "status", status, "detail", "secret"))), BUILD);
+      return new Verification(Map.of("result", result, "checks", List.of(Map.of("name", "history", "status", status, "detail", "secret"))), BUILD, null);
     }
 
     @Override

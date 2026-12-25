@@ -15,6 +15,7 @@ countersign:
   temporal: ${TEMPORAL_ADDRESS:127.0.0.1:7233}
   nessie: ${NESSIE_URL:http://127.0.0.1:19120}
   pipeline-repo: ${PIPELINE_REPO:${user.home}/.local/share/countersign/pipeline.git}
+  transcripts: ${TRANSCRIPTS:${user.home}/.local/share/countersign/transcripts}
   approval-window: 72h
   # Development logins. Real ones would come from the organisation's identity provider.
   approver-password: ${APPROVER_PASSWORD:approver-dev}

@@ -12,6 +12,20 @@ ps:
 logs:
 	$(COMPOSE) logs --tail=100
 
+# Everything a person can see. `make up` first; Ctrl-C stops what this started. The console is at http://localhost:3100/console
+.PHONY: start demo site console-test
+start:
+	./infra/start.sh
+# Break the pipeline and let the detector report it, while `make start` is running. FAULT=<name> picks another fault.
+demo:
+	.venv/bin/python -m countersign.bench.demo load $(or $(FAULT),acuity_codes_reversed)
+	.venv/bin/python -m countersign.detector.report
+# The public site, as plain files in console/out.
+site:
+	cd console && npm ci && npm run build
+console-test:
+	cd console && npm ci && npm run typecheck && npm test && npm run build && npm run build:console
+
 .PHONY: setup runner test lint gates control chaos
 setup:
 	uv sync

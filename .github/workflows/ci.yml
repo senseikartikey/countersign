@@ -27,3 +27,13 @@ jobs:
       - run: make control
       - name: Break it at every dangerous moment
         run: make chaos
+  console:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with: {node-version: 24, cache: npm, cache-dependency-path: console/package-lock.json}
+      - run: make console-test
+      - name: The public site must not contain the console
+        run: "! grep -rl 'console/sign-in\\|countersignSessions' console/out"

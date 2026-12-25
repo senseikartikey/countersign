@@ -56,10 +56,8 @@ def run_scenario(scenario: Scenario) -> list[dict]:
     return rows
 
 
-def rate(rows: list[dict], hit, rng) -> str:
+def share(rows: list[dict], hit, rng) -> dict:
     """Share of rows with a 95% interval. Whole scenarios are resampled, because their repairs are not independent."""
-    if not rows:
-        return "n/a"
     groups = defaultdict(list)
     for r in rows:
         groups[r["scenario"]].append(hit(r))
@@ -71,7 +69,14 @@ def rate(rows: list[dict], hit, rng) -> str:
     if k in (0, n):  # resampling cannot show uncertainty here; use the exact bound, counting each scenario once
         edge = 1 - 0.025 ** (1 / len(counts))
         low, high = (0, edge) if k == 0 else (1 - edge, 1)
-    return f"{k}/{n} = {k / n:.1%} [{low:.1%}, {high:.1%}]"
+    return {"hits": int(k), "of": int(n), "low": round(float(low), 4), "high": round(float(high), 4)}
+
+
+def rate(rows: list[dict], hit, rng) -> str:
+    if not rows:
+        return "n/a"
+    s = share(rows, hit, rng)
+    return f"{s['hits']}/{s['of']} = {s['hits'] / s['of']:.1%} [{s['low']:.1%}, {s['high']:.1%}]"
 
 
 def report(rows: list[dict]) -> str:

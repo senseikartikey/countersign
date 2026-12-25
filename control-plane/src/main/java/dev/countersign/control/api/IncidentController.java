@@ -10,8 +10,11 @@ import io.temporal.client.WorkflowOptions;
 import java.security.Principal;
 import java.util.List;
 import java.util.Map;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,6 +52,17 @@ class IncidentController {
     var incident = store.find(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     String awaiting = "AWAITING_APPROVAL".equals(incident.state()) ? workflow(id).awaiting() : "";
     return new Details(incident, awaiting, store.packet(id));
+  }
+
+  /** What the agent thought, asked and was told. Written by the agent's worker, so treat every word of it as untrusted text. */
+  @GetMapping(value = "/{id}/transcripts/{attempt}", produces = MediaType.APPLICATION_JSON_VALUE)
+  Resource transcript(@PathVariable String id, @PathVariable int attempt) {
+    var incident = store.find(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    var file = new FileSystemResource(settings.transcripts().resolve(incident.id() + "-a" + attempt + ".json"));
+    if (!file.exists()) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+    return file;
   }
 
   /** Called by the detector. Reporting the same symptom twice starts nothing new. */

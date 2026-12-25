@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,17 @@ class IncidentStoreTest {
     }
   }
 
+  /** Only the owner may delete, and only tests ever do. */
+  @AfterAll
+  static void leaveNothingInTheQueue() {
+    var owner = JdbcClient.create(new DriverManagerDataSource(URL, "control", "control-dev"));
+    for (String table : new String[] {"audit_event", "decision", "verdict", "proposal", "incident"}) {
+      String key = table.equals("incident") ? "id LIKE 'inc-test-%'"
+          : table.equals("decision") ? "binding IN (SELECT binding FROM verdict WHERE incident_id LIKE 'inc-test-%')" : "incident_id LIKE 'inc-test-%'";
+      owner.sql("DELETE FROM " + table + " WHERE " + key).update();
+    }
+  }
+
   @BeforeEach
   void open() {
     id = "inc-test-" + UUID.randomUUID();
@@ -43,7 +55,7 @@ class IncidentStoreTest {
 
   private String verdict(int attempt, String result) {
     store.saveProposal(id, attempt, "agent:test", Map.of("outcome", "patch"));
-    return store.saveVerdict(id, attempt, 1, new Verification(Map.of("result", result, "checks", List.of()), null));
+    return store.saveVerdict(id, attempt, 1, new Verification(Map.of("result", result, "checks", List.of()), null, Map.of("metric", "arrivals")));
   }
 
   @Test
@@ -55,6 +67,12 @@ class IncidentStoreTest {
     assertThat(store.find(id).orElseThrow().state()).isEqualTo("PROPOSED");
     assertThat(verdict(1, "PASS")).isEqualTo(verdict(1, "PASS"));
     assertThat(store.timeline(id)).hasSize(3);
+  }
+
+  @Test
+  void theNumbersBeforeAndAfterAreKeptForThePersonWhoDecides() {
+    verdict(1, "PASS");
+    assertThat(store.packet(id).get("verdicts").toString()).contains("changes").contains("arrivals");
   }
 
   @Test

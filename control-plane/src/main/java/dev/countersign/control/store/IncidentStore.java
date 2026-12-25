@@ -67,8 +67,8 @@ public class IncidentStore {
     var d = v.verdict();
     String binding = sha256(String.join("\n", id, "" + attempt, "" + round, "" + d.get("result"), "" + d.get("base_commit"),
         "" + d.get("patch_sha256"), "" + d.get("data_sha256"), "" + d.get("verifier_version"), build));
-    db.sql("INSERT INTO verdict (incident_id, attempt, round, result, body, build, binding) VALUES (?, ?, ?, ?, ?::jsonb, ?::jsonb, ?) ON CONFLICT DO NOTHING")
-        .params(id, attempt, round, v.result(), json.writeValueAsString(d), build, binding).update();
+    db.sql("INSERT INTO verdict (incident_id, attempt, round, result, body, build, binding, changes) VALUES (?, ?, ?, ?, ?::jsonb, ?::jsonb, ?, ?::jsonb) ON CONFLICT DO NOTHING")
+        .params(id, attempt, round, v.result(), json.writeValueAsString(d), build, binding, json.writeValueAsString(v.changes())).update();
     return db.sql("SELECT binding FROM verdict WHERE incident_id = ? AND attempt = ? AND round = ?")
         .params(id, attempt, round).query(String.class).single();
   }
@@ -113,8 +113,9 @@ public class IncidentStore {
   public Map<String, Object> packet(String id) {
     var proposals = db.sql("SELECT attempt, proposer, body FROM proposal WHERE incident_id = ? ORDER BY attempt").param(id)
         .query((r, n) -> Map.of("attempt", r.getInt(1), "proposer", r.getString(2), "body", json.readTree(r.getString(3)))).list();
-    var verdicts = db.sql("SELECT attempt, round, body, binding FROM verdict WHERE incident_id = ? ORDER BY attempt, round").param(id)
-        .query((r, n) -> Map.of("attempt", r.getInt(1), "round", r.getInt(2), "body", json.readTree(r.getString(3)), "binding", r.getString(4))).list();
+    var verdicts = db.sql("SELECT attempt, round, body, binding, changes FROM verdict WHERE incident_id = ? ORDER BY attempt, round").param(id)
+        .query((r, n) -> Map.of("attempt", r.getInt(1), "round", r.getInt(2), "body", json.readTree(r.getString(3)), "binding", r.getString(4),
+            "changes", json.readTree(r.getString(5)))).list();
     return Map.of("proposals", proposals, "verdicts", verdicts, "timeline", timeline(id));
   }
 

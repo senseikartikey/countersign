@@ -34,8 +34,9 @@ public final class Messages {
       @JsonProperty("data_commit") String dataCommit,
       @JsonProperty("data_branch") String dataBranch) {}
 
+  /** `changes` is only for people to look at: the numbers before and after the rebuild. It may be null. */
   @JsonIgnoreProperties(ignoreUnknown = true)
-  public record Verification(Map<String, Object> verdict, Build build) {
+  public record Verification(Map<String, Object> verdict, Build build, Map<String, Object> changes) {
     public String result() {
       return (String) verdict.get("result");
     }

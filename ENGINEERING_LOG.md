@@ -2,6 +2,17 @@
 
 Newest entry on top. One entry per meaningful unit of work, especially anything that broke.
 
+## 2026-12-25: M5, the console and the public replay
+**Did**: One Next.js codebase, two builds. The console lets a person read the evidence and approve or refuse. The public site is plain
+files: recorded cases in which the visitor signs before seeing the truth, and every repair of the benchmark. Tested in a real browser:
+sign in, wait for the verifier, approve, and gold on main equals the clean twin.
+**Issue 1**: A symptom that came back after a merged repair was ignored, because it got the id of the closed incident.
+**Fix**: After a merge the same symptom opens a new incident. Any other ending still counts as known.
+**Issue 2**: Test incidents filled the queue. **Fix**: The store tests and the crash tests remove theirs when they pass.
+**Model comparison** (8 development faults, one run each): gpt-oss:20b 3 right, qwen3.5:9b 1, gemma4:12b 0. The small ones mostly ran out
+of steps. One run per fault is enough to pick a model, not to rank them.
+**Lesson**: Clicking through the real thing found in five minutes what the API tests had not.
+
 ## 2026-12-25: M5, the held-out faults show what the verifier cannot do
 **Did**: Froze the verifier (tag `frozen-before-held-out`), wrote four new fault types, ran them once.
 **Result**: 1 of 207 wrong repairs accepted, 0 of 58 cheats, but also 0 of 13 right patches. Known fault types: 0 of 768 and 80 of 80.

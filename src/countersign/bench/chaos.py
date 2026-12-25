@@ -88,11 +88,24 @@ def data_merges(incident: str) -> int:
     return sum(e["commitMeta"]["message"].startswith(f"countersign {incident} ") for e in log)
 
 
-def lock_is_free() -> bool:
+def _sql(text: str) -> str:
     ps = ["docker", "compose", "-f", "infra/compose.yml", "--env-file", "infra/.env", "exec", "-T", "postgres"]
-    out = subprocess.run([*ps, "psql", "-U", "postgres", "control", "-tAc", "SELECT count(*) FROM pipeline_lock"], cwd=HOME,
-                         check=True, capture_output=True, text=True).stdout  # fmt: skip
-    return out.strip() == "0"
+    done = subprocess.run([*ps, "psql", "-U", "postgres", "control", "-tAc", text], cwd=HOME, check=True,
+                          capture_output=True, text=True)  # fmt: skip
+    return done.stdout.strip()
+
+
+def lock_is_free() -> bool:
+    return _sql("SELECT count(*) FROM pipeline_lock") == "0"
+
+
+def leave_nothing_in_the_queue() -> None:
+    """These incidents were never real, and nobody should have to scroll past them in the console."""
+    mine = "incident_id LIKE 'inc-chaos-%'"
+    _sql(f"BEGIN; DELETE FROM audit_event WHERE {mine}; "
+         f"DELETE FROM decision WHERE binding IN (SELECT binding FROM verdict WHERE {mine}); "
+         f"DELETE FROM verdict WHERE {mine}; DELETE FROM proposal WHERE {mine}; "
+         "DELETE FROM incident WHERE id LIKE 'inc-chaos-%'; COMMIT;")  # fmt: skip
 
 
 def case(kind: str, target: str, running: dict[str, Service]) -> str:
@@ -209,6 +222,8 @@ def main() -> None:
         for s in running.values():
             if s.process and not s.died():
                 s.kill()
+    if not failures:  # otherwise they are the evidence
+        leave_nothing_in_the_queue()
     sys.exit(1 if failures else 0)
 
 

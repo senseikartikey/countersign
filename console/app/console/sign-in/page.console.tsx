@@ -1,0 +1,17 @@
+"use client";
+
+import { useActionState } from "react";
+import { enter } from "../actions.console";
+
+export default function SignIn() {
+  const [problem, submit, busy] = useActionState(enter, "");
+  return (
+    <form action={submit} className="stack" style={{ gap: 20, maxWidth: 380 }}>
+      <h1 className="page">Sign in to the console</h1>
+      <label className="field">Name<input name="name" autoComplete="username" required /></label>
+      <label className="field">Password<input name="password" type="password" autoComplete="current-password" required /></label>
+      {problem && <p className="error" role="alert">{problem}</p>}
+      <button className="button" disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
+    </form>
+  );
+}
