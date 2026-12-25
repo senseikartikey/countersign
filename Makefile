@@ -1,12 +1,12 @@
 COMPOSE = docker compose -f infra/compose.yml --env-file infra/.env
 
-.PHONY: up down ps logs
+.PHONY: up up-full down ps logs
 infra/.env:
 	cp infra/.env.example infra/.env
-up: infra/.env
-	$(COMPOSE) up -d --wait
+up up-full: infra/.env
+	$(COMPOSE) $(if $(filter up-full,$@),--profile full) up -d --wait
 down:
-	$(COMPOSE) down
+	$(COMPOSE) --profile full down
 ps:
 	$(COMPOSE) ps -a
 logs:
@@ -26,7 +26,7 @@ site:
 console-test:
 	cd console && npm ci && npm run typecheck && npm test && npm run build && npm run build:console
 
-.PHONY: setup runner test lint gates control chaos
+.PHONY: setup runner test lint gates control chaos stream
 setup:
 	uv sync
 runner:
@@ -42,6 +42,10 @@ gates: runner
 # The Java control plane, with its tests.
 control:
 	cd control-plane && mvn -q -B verify
+	cd ingest && mvn -q -B verify
 # Kills services at every dangerous moment. Needs `make up`, `make runner` and `make control`. No AI.
 chaos:
 	.venv/bin/python -m countersign.bench.chaos
+# Sends the same hospital events four bad ways; the report must not change. Needs `make up-full`, `make runner` and `make control`. No AI.
+stream:
+	.venv/bin/python -m countersign.bench.stream

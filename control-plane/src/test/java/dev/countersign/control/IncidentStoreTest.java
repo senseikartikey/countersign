@@ -69,6 +69,21 @@ class IncidentStoreTest {
     assertThat(store.timeline(id)).hasSize(3);
   }
 
+  /** The pipeline run (Python) inserts the lock row and never commits it. Until it is done, no incident can merge. */
+  @Test
+  void aPipelineRunKeepsIncidentsFromMerging() throws SQLException {
+    try (var run = DriverManager.getConnection(URL, "pipeline_run", "pipeline-run-dev"); var s = run.createStatement()) {
+      run.setAutoCommit(false);
+      s.executeUpdate("INSERT INTO pipeline_lock (pipeline, holder) VALUES ('ed_analytics', 'run-test')");
+      var source = new DriverManagerDataSource(URL + "?options=-c%20lock_timeout=300ms", "control_app", "control-app-dev");
+      var impatient = new IncidentStore(JdbcClient.create(source), JsonMapper.builder().build());
+      assertThatThrownBy(() -> impatient.takeLock(id)).hasMessageContaining("lock timeout");
+      run.rollback(); // or the run dies; Postgres does the same
+      assertThat(impatient.takeLock(id)).isTrue();
+      impatient.releaseLock(id);
+    }
+  }
+
   @Test
   void theNumbersBeforeAndAfterAreKeptForThePersonWhoDecides() {
     verdict(1, "PASS");

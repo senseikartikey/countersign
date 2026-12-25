@@ -12,9 +12,11 @@ from pathlib import Path
 
 from temporalio import activity
 from temporalio.client import Client
+from temporalio.contrib.opentelemetry import TracingInterceptor
 from temporalio.worker import Worker
 
 from ..lake.nessie import Nessie
+from ..telemetry import OTLP, tracing
 
 TEMPORAL = os.environ.get("TEMPORAL_ADDRESS", "127.0.0.1:7233")
 NESSIE = os.environ.get("NESSIE_URL", "http://127.0.0.1:19120")
@@ -49,7 +51,8 @@ async def while_alive(work):
 
 
 async def serve(queue: str, activities: list) -> None:
-    client = await Client.connect(TEMPORAL)
-    async with Worker(client, task_queue=queue, activities=activities, max_concurrent_activities=1):
-        print(f"{queue} worker is ready", flush=True)
-        await asyncio.Event().wait()
+    with tracing(queue):
+        client = await Client.connect(TEMPORAL, interceptors=[TracingInterceptor()] if OTLP else [])
+        async with Worker(client, task_queue=queue, activities=activities, max_concurrent_activities=1):
+            print(f"{queue} worker is ready", flush=True)
+            await asyncio.Event().wait()

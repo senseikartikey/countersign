@@ -4,10 +4,18 @@ spring:
     url: ${CONTROL_DB_URL:jdbc:postgresql://127.0.0.1:5433/control}
     username: ${CONTROL_DB_USER:control_app}
     password: ${CONTROL_DB_PASSWORD:control-app-dev}
+    # A pipeline run holds the pipeline lock in an open transaction. Do not wait on it for long: Temporal asks again.
+    hikari: {connection-init-sql: "SET lock_timeout = '5s'"}
   flyway:
     # Migrations run as the owner. The app itself logs in as a role that cannot change or delete audit events.
     user: ${CONTROL_DB_OWNER:control}
     password: ${CONTROL_DB_OWNER_PASSWORD:control-dev}
+management:
+  tracing:
+    sampling: {probability: 1.0}
+    export: {otlp: {enabled: "${TELEMETRY:false}"}}
+  opentelemetry: {tracing: {export: {otlp: {endpoint: "${OTLP:http://127.0.0.1:4318}/v1/traces"}}}}
+  otlp: {metrics: {export: {enabled: "${TELEMETRY:false}", url: "${OTLP:http://127.0.0.1:4318}/v1/metrics", step: 15s}}}
 server:
   address: 127.0.0.1
   port: 8090

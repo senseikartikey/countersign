@@ -2,6 +2,20 @@
 
 Newest entry on top. One entry per meaningful unit of work, especially anything that broke.
 
+## 2026-12-25: M6, events over Kafka and one trace per incident
+**Did**: Ingest service (Spring, Kafka) with contract checks and a dead-letter topic, a pipeline run on `main`, OpenTelemetry through Java and
+Python, a Grafana dashboard. Events sent twice, shuffled, broken, through a kill and through an outage all give the same gold.
+One incident is one trace: 62 spans, four services.
+**Issue 1**: Ingest wrote straight to `main`. Its tests passed, but every batch would have voided the open approval, and a batch in the wrong
+moment could have frozen the pipeline with the lock held. Found while writing the threat model, not by a test.
+**Fix**: Events land on their own branch, and only a pipeline run that holds the lock brings them to `main`. ADR 0003.
+**Issue 2**: The kill test passed without producing one duplicate row, so it proved nothing.
+**Fix**: It now recreates the moment between the write and the acknowledgement, and fails if there are no duplicates.
+**Issue 3**: The service hid an outage: it retried for as long as needed and logged nothing. **Fix**: A warning, a counter, and a test that wants them.
+**Issue 4**: My own check hung. It let go of the Kafka client before the answer came, and a broad `except` hid that.
+**Lesson**: Two parts that are each right can be wrong together. And for a test that passes, ask what it would have looked like if the bad
+thing had never happened.
+
 ## 2026-12-25: M5, the console and the public replay
 **Did**: One Next.js codebase, two builds. The console lets a person read the evidence and approve or refuse. The public site is plain
 files: recorded cases in which the visitor signs before seeing the truth, and every repair of the benchmark. Tested in a real browser:

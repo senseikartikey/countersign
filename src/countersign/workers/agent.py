@@ -1,4 +1,7 @@
-"""The agent's worker. It can read the lake and start the tool server. It holds no key that can change main.
+"""The agent's worker. It copies the lake to a private file and starts the tool server.
+
+The model never gets near a key. This process does have the storage key, and the local catalog has no login, so locally only
+the code keeps it from writing to main. See docs/THREAT_MODEL.md, "Not protected here".
 
 AGENT_MODEL=gpt-oss:20b python -m countersign.workers.agent
 """
@@ -18,6 +21,7 @@ from ..agent.loop import investigate as run_agent
 from ..agent.models import Ollama, Scripted
 from ..contracts import Incident
 from ..lake.tables import snapshot
+from ..telemetry import Traced
 from .base import PIPELINE_REPO, nessie, room, serve, while_alive
 
 TRANSCRIPTS = Path(os.environ.get("TRANSCRIPTS", Path.home() / ".local/share/countersign/transcripts"))
@@ -37,7 +41,7 @@ async def investigate(request: dict) -> dict:
 
 
 async def _investigate(request: dict) -> dict:
-    incident, model = Incident.from_dict(request["incident"]), _model()
+    incident, model = Incident.from_dict(request["incident"]), Traced(_model())
     with room("work") as here:
         warehouse, workspace = here / "warehouse.duckdb", here / "workspace"
         await asyncio.to_thread(snapshot, nessie(), "main", warehouse, ("bronze", "silver", "gold", "published"))

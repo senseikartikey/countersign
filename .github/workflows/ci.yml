@@ -27,6 +27,8 @@ jobs:
       - run: make control
       - name: Break it at every dangerous moment
         run: make chaos
+      - name: Send the hospital events four bad ways
+        run: docker compose -f infra/compose.yml --env-file infra/.env --profile full up -d --wait kafka && make stream
   console:
     runs-on: ubuntu-latest
     timeout-minutes: 10

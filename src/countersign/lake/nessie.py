@@ -51,6 +51,11 @@ class Nessie:
                    json={"fromRefName": source, "fromHash": self.head(source)})  # fmt: skip
         return self.head(into)
 
+    def take_in(self, source: str, into: str) -> None:
+        """Bring what is new on `source` into `into`, which nobody else may be writing to. Can be repeated."""
+        self._call("POST", f"trees/{into}@{self.head(into)}/history/merge",
+                   json={"fromRefName": source, "fromHash": self.head(source)})  # fmt: skip
+
     def reset(self, branch: str, to_hash: str) -> None:
         """Point `branch` back at an earlier commit."""
         self._call("PUT", f"trees/{branch}@{self.head(branch)}", params={"type": "BRANCH"},

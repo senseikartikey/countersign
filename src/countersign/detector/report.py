@@ -15,6 +15,7 @@ import requests
 from ..contracts import Incident
 from ..lake.nessie import Nessie
 from ..lake.tables import snapshot
+from ..telemetry import headers, span, tracing
 from .detect import to_open
 
 
@@ -31,7 +32,8 @@ def fresh(incident: Incident, find) -> Incident:
     return candidate
 
 
-def main() -> None:
+def report() -> str:
+    """Returns the incident's id, or nothing when the numbers look usual."""
     url = os.environ.get("CONTROL_URL", "http://127.0.0.1:8090")
     login = ("viewer", os.environ.get("VIEWER_PASSWORD", "viewer-dev"))
     with tempfile.TemporaryDirectory() as tmp:
@@ -40,8 +42,7 @@ def main() -> None:
         snapshot(catalog, "main", warehouse, ("bronze", "silver", "gold", "published"))
         incident = to_open(warehouse)
     if incident is None:
-        print("nothing unusual")
-        return
+        return ""
 
     def find(name: str) -> dict | None:
         r = requests.get(f"{url}/api/incidents/{name}", auth=login, timeout=30)
@@ -51,8 +52,14 @@ def main() -> None:
         return r.json()["incident"]
 
     incident = fresh(incident, find)
-    requests.post(f"{url}/api/incidents", json=incident.to_dict(), auth=login, timeout=30).raise_for_status()
-    print(incident.id)
+    r = requests.post(f"{url}/api/incidents", json=incident.to_dict(), auth=login, headers=headers(), timeout=30)
+    r.raise_for_status()
+    return incident.id
+
+
+def main() -> None:
+    with tracing("detector"), span("look at the report"):
+        print(report() or "nothing unusual")
 
 
 if __name__ == "__main__":

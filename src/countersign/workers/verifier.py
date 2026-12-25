@@ -16,6 +16,7 @@ from temporalio import activity
 from ..changes import changes
 from ..contracts import Incident, Proposal
 from ..lake.tables import differences, publish, snapshot
+from ..telemetry import span
 from ..verifier.verify import verify as run_checks
 from .base import PIPELINE_REPO, nessie, room, serve, while_alive
 
@@ -58,7 +59,11 @@ def _verify(request: dict) -> dict:
         data_base = catalog.create(branch)
         warehouse, rebuilt = here / "warehouse.duckdb", here / "rebuilt.duckdb"
         snapshot(catalog, branch, warehouse, LAYERS)
-        verdict = run_checks(incident, proposal, PIPELINE_REPO, warehouse, keep=rebuilt)
+        with span("rebuild and check") as shown_as:
+            verdict = run_checks(incident, proposal, PIPELINE_REPO, warehouse, keep=rebuilt)
+            shown_as.set_attribute("result", verdict.result)
+            for check in verdict.checks:
+                shown_as.set_attribute(f"check.{check['name']}", check["status"])
         shown = _changes(incident, warehouse, rebuilt)
         if verdict.result == "REJECT" or proposal.outcome != "patch":
             catalog.delete(branch)

@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: Control plane
+    uid: control
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: grafana_reader
+    jsonData: {database: control, sslmode: disable, postgresVersion: 1700}
+    secureJsonData: {password: grafana-reader-dev}

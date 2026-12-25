@@ -15,6 +15,7 @@ from pathlib import Path
 
 from ..lake.nessie import Nessie
 from ..lake.tables import publish, snapshot
+from ..runner.refresh import restart_landing
 from ..workers.base import NESSIE, PIPELINE_REPO
 from .baselines import oracle
 from .faults import FAULTS
@@ -36,6 +37,7 @@ def load(fault: str, seed: int) -> None:
         if branch.startswith("inc-"):
             catalog.delete(branch)
     publish(catalog, "main", built.warehouse, ("bronze", "silver", "gold", "published"))
+    restart_landing(catalog)
     SCRIPT.write_text(json.dumps(list(oracle(built)._steps)))
     CURRENT.write_text(json.dumps({"twin": str(built.answer / "twin.duckdb")}))
     print(

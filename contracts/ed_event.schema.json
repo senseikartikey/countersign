@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:countersign:contract:ed-event",
+  "title": "EmergencyDepartmentEvent",
+  "description": "One event as a hospital sends it. This catches what is malformed. It cannot catch a value that is well formed and wrong.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "facility_code", "encounter_id", "patient_key", "event_type", "event_ts_local", "batch_date", "received_at"],
+  "properties": {
+    "event_id": {"type": "string", "minLength": 1, "maxLength": 64},
+    "facility_code": {"type": "string", "pattern": "^[A-Z]{3}$"},
+    "encounter_id": {"type": "string", "minLength": 1, "maxLength": 64},
+    "patient_key": {"type": "string", "minLength": 1, "maxLength": 64},
+    "event_type": {"enum": ["ARRIVAL", "TRIAGE", "PROVIDER_SEEN", "DISPOSITION", "DEPARTURE"]},
+    "event_ts_local": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?$", "description": "Hospital wall-clock time, so it carries no offset."},
+    "acuity_code": {"type": ["string", "null"], "maxLength": 8},
+    "payer_code": {"type": ["string", "null"], "maxLength": 8, "description": "May be missing: some patients have no payer on arrival."},
+    "disposition_code": {"type": ["string", "null"], "maxLength": 8},
+    "batch_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "received_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?$"}
+  },
+  "allOf": [
+    {"if": {"properties": {"event_type": {"const": "TRIAGE"}}}, "then": {"required": ["acuity_code"], "properties": {"acuity_code": {"type": "string"}}}},
+    {"if": {"properties": {"event_type": {"const": "DEPARTURE"}}}, "then": {"required": ["disposition_code"], "properties": {"disposition_code": {"type": "string"}}}}
+  ]
+}

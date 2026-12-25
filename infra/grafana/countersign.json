@@ -1,0 +1,273 @@
+{
+ "uid": "countersign",
+ "title": "Countersign",
+ "schemaVersion": 41,
+ "timezone": "browser",
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "refresh": "10s",
+ "panels": [
+  {
+   "id": 1,
+   "title": "Incidents by state",
+   "description": "",
+   "type": "barchart",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 8,
+    "h": 8
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "control"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "control"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT state, count(*) AS incidents FROM incident i WHERE $__timeFilter(i.opened_at) GROUP BY 1 ORDER BY 2 DESC"
+    }
+   ],
+   "options": {
+    "orientation": "horizontal",
+    "showValue": "always",
+    "legend": {
+     "showLegend": false
+    },
+    "xTickLabelMaxLength": 30,
+    "text": {
+     "valueSize": 16
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 2,
+   "title": "Verifier's rulings",
+   "description": "",
+   "type": "barchart",
+   "gridPos": {
+    "x": 8,
+    "y": 0,
+    "w": 8,
+    "h": 8
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "control"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "control"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT v.result, count(*) AS rulings FROM verdict v JOIN incident i ON i.id = v.incident_id WHERE $__timeFilter(i.opened_at) GROUP BY 1 ORDER BY 2 DESC"
+    }
+   ],
+   "options": {
+    "orientation": "horizontal",
+    "showValue": "always",
+    "legend": {
+     "showLegend": false
+    },
+    "xTickLabelMaxLength": 30,
+    "text": {
+     "valueSize": 16
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "title": "Checks that did not pass",
+   "description": "",
+   "type": "barchart",
+   "gridPos": {
+    "x": 16,
+    "y": 0,
+    "w": 8,
+    "h": 8
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "control"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "control"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT c->>'name' AS \"check\", count(*) AS times FROM verdict v JOIN incident i ON i.id = v.incident_id, jsonb_array_elements(v.body->'checks') c WHERE $__timeFilter(i.opened_at) AND c->>'status' IN ('fail','unsure') GROUP BY 1 ORDER BY 2 DESC"
+    }
+   ],
+   "options": {
+    "orientation": "horizontal",
+    "showValue": "always",
+    "legend": {
+     "showLegend": false
+    },
+    "xTickLabelMaxLength": 30,
+    "text": {
+     "valueSize": 16
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "Every check passed",
+     "decimals": 0
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "title": "Median time in each stage",
+   "description": "Waiting for approval is a person's time. The others are the system's.",
+   "type": "barchart",
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 9
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "control"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "control"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "WITH s AS (SELECT a.action, a.seq, extract(epoch FROM lead(a.at) OVER (PARTITION BY a.incident_id ORDER BY a.id) - a.at) AS seconds FROM audit_event a JOIN incident i ON i.id = a.incident_id WHERE $__timeFilter(i.opened_at)) SELECT action AS stage, percentile_cont(0.5) WITHIN GROUP (ORDER BY seconds) AS seconds FROM s WHERE seconds IS NOT NULL AND action NOT IN ('APPROVED','REFUSED') GROUP BY 1 ORDER BY min(seq)"
+    }
+   ],
+   "options": {
+    "orientation": "horizontal",
+    "showValue": "always",
+    "legend": {
+     "showLegend": false
+    },
+    "xTickLabelMaxLength": 30,
+    "text": {
+     "valueSize": 14
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "title": "Hospital events since the ingest service started",
+   "description": "Refused events are in the topic ed.events.dead, with the reason in a header.",
+   "type": "stat",
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 9
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "max by (result) (last_over_time(ingest_events_total[$__range]))",
+     "legendFormat": "{{result}}",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "options": {
+    "colorMode": "none",
+    "graphMode": "none",
+    "textMode": "value_and_name",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "The ingest service has not run"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 6,
+   "title": "Incidents as traces",
+   "description": "One trace per incident: the detector, the workflow, every step of the agent, and the verifier.",
+   "type": "table",
+   "gridPos": {
+    "x": 0,
+    "y": 17,
+    "w": 24,
+    "h": 9
+   },
+   "datasource": {
+    "type": "tempo",
+    "uid": "tempo"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "tempo",
+      "uid": "tempo"
+     },
+     "queryType": "traceql",
+     "query": "{ resource.service.name = \"detector\" && name = \"look at the report\" }",
+     "limit": 20,
+     "tableType": "traces"
+    }
+   ],
+   "options": {},
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  }
+ ]
+}
