@@ -1,0 +1,11 @@
+name: ed_analytics
+version: "1.0"
+profile: ed_analytics
+models:
+  ed_analytics:
+    +materialized: table
+    silver: {+schema: silver}
+    gold: {+schema: gold}
+seeds:
+  ed_analytics:
+    +schema: silver

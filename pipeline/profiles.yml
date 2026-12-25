@@ -1,0 +1,8 @@
+ed_analytics:
+  target: run
+  outputs:
+    run:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_FILE') }}"
+      schema: main
+      threads: 2

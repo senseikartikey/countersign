@@ -1,0 +1,8 @@
+version: 2
+seeds:
+  - name: acuity_map
+    description: >
+      Translates each hospital's own triage code to the standard ESI level, 1 (most urgent) to 5.
+      valid_from and valid_to are arrival dates, both inclusive. An empty valid_to means still in use.
+    config:
+      column_types: {source_code: varchar, esi_level: integer, valid_from: date, valid_to: date}

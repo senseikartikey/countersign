@@ -1,0 +1,49 @@
+version: 2
+models:
+  - name: stg_ed_events
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: facility_code
+        data_tests: [not_null]
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: [ARRIVAL, TRIAGE, PROVIDER_SEEN, DISPOSITION, DEPARTURE]}
+      - name: event_ts_utc
+        data_tests: [not_null]
+  - name: dim_facility
+    columns:
+      - name: facility_code
+        data_tests: [unique, not_null]
+  - name: dim_payer
+    columns:
+      - name: payer_version_id
+        data_tests: [unique, not_null]
+      - name: payer_group
+        data_tests:
+          - accepted_values:
+              arguments: {values: [Commercial, Medicare, Medicaid, Self-pay]}
+  - name: int_encounters
+    columns:
+      - name: encounter_id
+        data_tests: [unique, not_null]
+      - name: facility_code
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_facility'), field: facility_code}
+      - name: esi_level
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5], quote: false}
+      - name: disposition_code
+        data_tests:
+          - accepted_values:
+              arguments: {values: [HOME, ADMIT, LWBS]}
+  - name: fct_ed_daily
+    columns:
+      - name: facility_code
+        data_tests: [not_null]
+      - name: arrivals
+        data_tests: [not_null]

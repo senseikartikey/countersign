@@ -2,6 +2,13 @@
 
 Newest entry on top. One entry per meaningful unit of work, especially anything that broke.
 
+## 2026-12-25: M1, five silent faults and a way to know the truth
+**Did**: Seeded simulator, dbt project with a sensible test suite, sandboxed runner, five scenarios, clean twin, grader, lake layer.
+All five run green. Four have wrong gold, one (a real surge) is right. The three reference fixes match the twin exactly.
+**Issue**: `timezone_hardcoded` was caught by a dbt test, through a stray day before the simulation starts.
+**Fix**: Gold no longer reports the feed's partial first day. The test was not weakened. Recorded in `docs/study/m1-pipeline-and-truth.md`.
+**Lesson**: When a benchmark case fails to be hard, find out whether the world is unrealistic before touching the checks.
+
 ## 2026-12-25: M0, the risky parts work, with two design changes
 **Did**: Local stack (Postgres, SeaweedFS, Nessie, Temporal). Proved: a write to a data branch leaves `main` alone; a branch
 merges and rolls back; a drop on a branch keeps the files `main` uses; dbt runs with no network; a Java workflow survives

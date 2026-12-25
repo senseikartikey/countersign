@@ -1,0 +1,15 @@
+version: 2
+sources:
+  - name: bronze
+    schema: bronze
+    tables:
+      - name: raw_ed_events
+        description: One row per event a hospital sent. The same event can arrive twice. Times are local to the hospital.
+      - name: raw_facility
+        description: Hospital reference data, including its time zone.
+      - name: raw_payer_ref
+        description: Insurance payer versions. A payer whose group changes gets a new row with a later valid_from.
+      - name: raw_control_totals
+        description: Counts each hospital reports for its own batch, per arrival date.
+      - name: raw_source_changelog
+        description: Free-text notes from the hospitals' IT teams.

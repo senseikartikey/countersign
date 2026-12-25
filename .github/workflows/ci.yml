@@ -1,0 +1,23 @@
+name: CI
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch: {}
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.12
+      - run: make lint
+      - name: Start the lake (storage, catalog, workflow engine)
+        run: cp infra/.env.example infra/.env && docker compose -f infra/compose.yml --env-file infra/.env up -d
+      - name: Wait for the catalog
+        run: timeout 120 sh -c 'until curl -sf http://127.0.0.1:19120/api/v2/config; do sleep 2; done'
+      - run: make test
