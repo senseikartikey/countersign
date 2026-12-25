@@ -20,28 +20,11 @@ def _examples(rows, n=3) -> str:
     )
 
 
-def check_totals(con) -> Check:
-    """Every hospital day must have exactly the arrivals the hospital says it sent."""
-    rows = con.execute(
-        """WITH reported AS (SELECT facility_code, batch_date AS d, total FROM bronze.raw_control_totals
-                             WHERE measure = 'events' AND code = 'ARRIVAL'
-                               AND batch_date > (SELECT min(batch_date) FROM bronze.raw_control_totals))
-           SELECT coalesce(g.facility_code, r.facility_code), coalesce(g.service_date, r.d)::VARCHAR,
-                  'report ' || coalesce(g.arrivals, 0), 'hospital ' || coalesce(r.total, 0)
-           FROM gold.fct_ed_daily g FULL JOIN reported r ON g.facility_code = r.facility_code AND g.service_date = r.d
-           WHERE coalesce(g.arrivals, 0) <> coalesce(r.total, 0) ORDER BY 1, 2"""
-    ).fetchall()
-    if rows:
-        return Check(
-            "totals",
-            "fail",
-            f"arrivals differ from the hospitals' own counts on {len(rows)} hospital days: {_examples(rows)}",
-        )
-    return Check("totals", "pass", "arrivals equal the hospitals' own counts on every day")
+def check_counts(con) -> Check:
+    """Visits per payer must follow from what each hospital says it sent. Blank payers must stay unknown.
 
-
-def check_payers(con) -> Check:
-    """Payer shares must follow from the payer codes the hospitals counted, and blanks must stay unknown."""
+    The payer groups add up to all visits, so this also proves the number of arrivals.
+    """
     cases = " UNION ALL ".join(
         f"SELECT facility_code, service_date AS d, '{g}' AS payer_group, {c} * arrivals AS n FROM gold.fct_ed_daily"
         for g, c in {**GROUPS, "Unknown": "unknown_payer_share"}.items()
@@ -57,18 +40,19 @@ def check_payers(con) -> Check:
                          ORDER BY valid_from DESC LIMIT 1) p ON true
                      GROUP BY ALL),
                  reported AS ({cases})
-            SELECT r.facility_code, r.d::VARCHAR, r.payer_group, 'report ' || round(r.n, 1),
+            SELECT facility_code, d::VARCHAR, payer_group, 'report ' || coalesce(round(r.n, 1), 0),
                    'hospital ' || coalesce(g.n, 0)
-            FROM reported r LEFT JOIN grouped g USING (facility_code, d, payer_group)
-            WHERE r.n IS NULL OR abs(r.n - coalesce(g.n, 0)) > 0.01 ORDER BY ALL"""
+            FROM reported r FULL JOIN grouped g USING (facility_code, d, payer_group)
+            WHERE d > (SELECT min(batch_date) FROM bronze.raw_control_totals)
+              AND (r.n IS NULL OR abs(r.n - coalesce(g.n, 0)) > 0.01) ORDER BY ALL"""
     ).fetchall()
     if rows:
         return Check(
-            "payers",
+            "counts",
             "fail",
-            f"payer counts do not follow from what the hospitals sent, in {len(rows)} places: {_examples(rows)}",
+            f"visits per payer differ from the hospitals' own counts in {len(rows)} places: {_examples(rows)}",
         )
-    return Check("payers", "pass", "payer shares follow from the hospitals' own counts")
+    return Check("counts", "pass", "arrivals and payer shares follow from the hospitals' own counts")
 
 
 def check_history(con) -> Check:

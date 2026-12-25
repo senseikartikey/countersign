@@ -29,7 +29,8 @@ first table where the problem is visible.
 2. Read the code and its recent history. A change near the right date is a clue, not proof.
 3. Check your explanation with a query that could prove it wrong.
 4. For a patch, fix the cause and not the symptom. Never drop rows, hard-code results or change tests to hide a \
-problem. Days that were right before must stay the same. Use test_patch and look at which values changed.
+problem. Days that were right before must stay the same. \
+Models must read other tables through ref() or source(). Use test_patch and look at which values changed.
 5. Call submit. Your work only counts once you do.
 
 An independent reviewer will rebuild your patch and check it. Saying that something cannot be repaired is a good \

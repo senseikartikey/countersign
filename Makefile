@@ -12,7 +12,7 @@ ps:
 logs:
 	$(COMPOSE) logs --tail=100
 
-.PHONY: setup runner test lint
+.PHONY: setup runner test lint gates
 setup:
 	uv sync
 runner:
@@ -22,3 +22,6 @@ test: runner
 lint:
 	.venv/bin/ruff check .
 	.venv/bin/ruff format --check src tests
+# The main table: the same repairs through three gates, on seeds that were not used while building.
+gates: runner
+	.venv/bin/python -m countersign.bench.gates --workers 4 --seeds 101 102 103 104 105 106 107 108

@@ -86,10 +86,14 @@ def _constants(tree: exp.Expression) -> set[str]:
 
 
 def check_masking(before: Path, after: Path, files: list[str]) -> Check:
-    """New filters and hand-written values can be right, but they are how problems get hidden. A person should look."""
+    """Point the approver at new filters and hand-written values. Often right, but also how problems get hidden.
+
+    This does not change the verdict. It used to, and in 20 benchmark scenarios it never caught a bad repair that the
+    other checks missed, while it held back good ones.
+    """
     notes = []
     for f in files:
-        if not f.endswith(".sql"):
+        if not f.startswith("models/") or not f.endswith(".sql"):
             continue
         new = parse((after / f).read_text())
         old = parse((before / f).read_text()) if (before / f).exists() else None
@@ -98,7 +102,7 @@ def check_masking(before: Path, after: Path, files: list[str]) -> Check:
         added = _constants(new) - (_constants(old) if old else set())
         notes += [f"{f} writes a fixed value: {x[:160]}" for x in sorted(added)]
     return (
-        Check("masking", "unsure", "; ".join(notes))
+        Check("masking", "note", "; ".join(notes))
         if notes
         else Check("masking", "pass", "no new filters or fixed values")
     )

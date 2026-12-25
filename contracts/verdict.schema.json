@@ -18,7 +18,7 @@
         "required": ["name", "status", "detail"],
         "properties": {
           "name": {"type": "string"},
-          "status": {"enum": ["pass", "fail", "unsure"]},
+          "status": {"enum": ["pass", "fail", "unsure", "note"]},
           "detail": {"type": "string"}
         }
       }

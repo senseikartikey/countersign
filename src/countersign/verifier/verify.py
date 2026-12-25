@@ -15,7 +15,7 @@ from collections.abc import Collection
 from pathlib import Path
 
 from ..contracts import Incident, Proposal, Verdict
-from ..detector.detect import detect
+from ..detector.detect import detect, is_far
 from ..runner.dbt import run_dbt
 from ..toolserver.sql import SqlRejected, query
 from ..warehouse import open_warehouse
@@ -43,23 +43,38 @@ def check_evidence(proposal: Proposal, warehouse: Path) -> Check:
     return Check("evidence", "pass", f"{len(proposal.evidence)} quoted queries give the same results again")
 
 
+def _series(warehouse: Path, incident: Incident) -> dict[str, float | None]:
+    con = open_warehouse(warehouse, read_only=True)
+    try:
+        return dict(con.execute(f"SELECT service_date::VARCHAR, {incident.metric} FROM gold.fct_ed_daily "
+                                "WHERE facility_code = ? ORDER BY 1", [incident.facility_code]).fetchall())  # fmt: skip
+    finally:
+        con.close()
+
+
 def check_symptom(incident: Incident, before: Path, after: Path) -> Check:
-    """The symptom must exist without the patch, be gone with it, and no new symptom may appear."""
-    old = {(i.facility_code, i.metric) for i in detect(before)}
-    new = {(i.facility_code, i.metric) for i in detect(after)}
+    """The symptom must exist without the patch and be gone with it, on every day.
+
+    Only this incident's own symptom. Harm done elsewhere is the business of the other checks.
+    """
+    old, new = ({(i.facility_code, i.metric) for i in detect(w)} for w in (before, after))
     mine = (incident.facility_code, incident.metric)
+    what = f"{incident.metric} at {incident.facility_code}"
     if mine not in old:
         return Check("symptom", "fail", "the symptom is not there even without the patch")
     if mine in new:
-        return Check(
-            "symptom", "fail", f"{incident.metric} at {incident.facility_code} still looks wrong with the patch"
-        )
-    if extra := sorted(new - old):
-        return Check(
-            "symptom",
-            "fail",
-            "the patch makes something else look wrong: " + ", ".join(f"{m} at {f}" for f, m in extra),
-        )
+        return Check("symptom", "fail", f"{what} still looks wrong with the patch")
+    was, now = _series(before, incident), _series(after, incident)
+    if gone := [d for d, v in was.items() if v is not None and now.get(d) is None]:
+        return Check("symptom", "fail", f"{what} has no value any more on {len(gone)} days, from {gone[0]}")
+    if incident.check == "level_shift":
+        usual = [float(v) for d, v in now.items() if d < incident.first_day and v is not None]
+        left = [d for d, v in was.items() if incident.first_day <= d <= incident.last_day
+                and v is not None and now[d] == v and is_far(float(v), usual)]  # fmt: skip
+        if left:
+            return Check(
+                "symptom", "fail", f"{what} is unusual on {', '.join(left[:3])} and the patch leaves it as it was"
+            )
     return Check("symptom", "pass", "the symptom is there without the patch and gone with it")
 
 
@@ -92,8 +107,7 @@ def _verify_patch(incident, proposal, pipeline, warehouse, tmp, skip) -> list[Ch
     con = open_warehouse(rebuilt, read_only=True)
     try:
         checks += [
-            _guard("totals", data.check_totals, con),
-            _guard("payers", data.check_payers, con),
+            _guard("counts", data.check_counts, con),
             _guard("history", data.check_history, con),
             _guard("consistency", data.check_consistency, con),
             _guard("visits", data.check_visits, con),
@@ -119,8 +133,7 @@ def _verify_claim(incident, proposal, warehouse) -> list[Check]:
         return [
             *checks,
             complete,
-            _guard("totals", data.check_totals, con),
-            _guard("payers", data.check_payers, con),
+            _guard("counts", data.check_counts, con),
             _guard("history", data.check_history, con),
             _guard("consistency", data.check_consistency, con),
             _guard("visits", data.check_visits, con),

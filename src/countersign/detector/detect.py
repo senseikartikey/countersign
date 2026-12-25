@@ -37,20 +37,24 @@ MIN_CHANGE = 0.25  # relative
 def _control_totals(con) -> list[Incident]:
     rows = con.execute(
         """SELECT g.facility_code, min(g.service_date)::VARCHAR, max(g.service_date)::VARCHAR, count(*),
-                  sum(g.arrivals)::BIGINT, sum(c.total)::BIGINT, sum(abs(g.arrivals - c.total))::BIGINT AS off
+                  sum(abs(g.arrivals - c.total))::BIGINT AS off,
+                  arg_max((g.service_date::VARCHAR, g.arrivals, c.total), abs(g.arrivals - c.total)) AS worst
            FROM gold.fct_ed_daily g
            JOIN bronze.raw_control_totals c ON c.facility_code = g.facility_code AND c.batch_date = g.service_date
             AND c.measure = 'events' AND c.code = 'ARRIVAL'
            WHERE g.arrivals <> c.total GROUP BY 1 ORDER BY off DESC, 1"""
     ).fetchall()
-    return [
-        Incident(
-            f"inc-{fac.lower()}-arrivals-{first}", fac, "arrivals", first, last, "control_totals",
-            f"At {fac}, arrivals in gold.fct_ed_daily disagree with the hospital's own control totals on {days} days "
-            f"between {first} and {last}. Over those days gold says {gold} and the hospital says {sent}.",
+    found = []
+    for fac, first, last, days, _, (day, gold, sent) in rows:
+        text = (
+            f"At {fac}, arrivals in gold.fct_ed_daily disagree with the hospital's own daily control totals on {days} "
+            f"days between {first} and {last}. The other days agree. For example, on {day} gold says {gold} and the "
+            f"hospital says {sent}."
         )
-        for fac, first, last, days, gold, sent, _ in rows
-    ]  # fmt: skip
+        found.append(
+            Incident(f"inc-{fac.lower()}-arrivals-{first}", fac, "arrivals", first, last, "control_totals", text)
+        )
+    return found
 
 
 def _history_changed(con) -> list[Incident]:
@@ -92,13 +96,23 @@ def _level_shifts(con) -> list[Incident]:
     return [i for _, i in sorted(found, key=lambda x: -x[0])]
 
 
+def _usual(base: list[float]) -> tuple[float, float]:
+    """The middle of the values and their normal spread, neither of which one odd day can move."""
+    centre = median(base)
+    return centre, max(1.4826 * median(abs(v - centre) for v in base), 0.03 * abs(centre), 1e-9)
+
+
+def is_far(value: float, base: list[float]) -> bool:
+    centre, spread = _usual(base)
+    return abs(value - centre) >= MIN_Z * spread and abs(value - centre) >= MIN_CHANGE * abs(centre)
+
+
 def _shift(series: list[tuple[str, float]]):
     """Find the longest run of days, ending today, that all sit far from the days before the run."""
     for length in range(len(series) - BASELINE_DAYS, MIN_RUN - 1, -1):
         run = [v for _, v in series[-length:]]
         base = [v for _, v in series[-length - BASELINE_DAYS : -length]]
-        centre = median(base)
-        spread = max(1.4826 * median(abs(v - centre) for v in base), 0.03 * abs(centre), 1e-9)
+        centre, spread = _usual(base)
         after = median(run)
         z = abs(after - centre) / spread
         same_side = all((v - centre) * (after - centre) > 0 for v in run)

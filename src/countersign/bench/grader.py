@@ -69,6 +69,7 @@ class Score:
     root_cause_right: bool
     gold_right: bool | None = None  # None when there was no patch to check
     note: str = ""
+    dbt_ok: bool | None = None  # what the pipeline's own tests said about the patch
 
 
 def _table(name: str) -> str:
@@ -96,11 +97,11 @@ def grade(proposal: Proposal | None, truth: dict, pipeline: Path, warehouse: Pat
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         project, copy = Path(tmp) / "pipeline", Path(tmp) / "warehouse.duckdb"
         if not apply_patch(pipeline, proposal.patch, project):
-            return Score(False, "patch", outcome_right, cause_right, False, "the patch does not apply")
+            return Score(False, "patch", outcome_right, cause_right, False, "the patch does not apply", False)
         shutil.copyfile(warehouse, copy)
         run = run_dbt(project, copy)
         if not run.built:
-            return Score(False, "patch", outcome_right, cause_right, False, "the patched project does not build")
+            return Score(False, "patch", outcome_right, cause_right, False, "the patched project does not build", False)
         diff = compare_gold(copy, twin)
         note = "" if diff.same else f"{diff.cells} gold values still wrong in {', '.join(diff.columns)}"
-        return Score(outcome_right and diff.same, "patch", outcome_right, cause_right, diff.same, note)
+        return Score(outcome_right and diff.same, "patch", outcome_right, cause_right, diff.same, note, run.ok)

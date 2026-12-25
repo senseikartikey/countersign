@@ -23,6 +23,7 @@ from ..agent.loop import Limits, investigate
 from ..agent.models import Ollama
 from ..contracts import Proposal
 from ..detector.detect import to_open
+from ..verifier.verify import verify
 from .baselines import BASELINES
 from .faults import FAULTS
 from .grader import grade
@@ -79,6 +80,10 @@ def run_one(built: Built, model, out: Path, limits: Limits = Limits()) -> dict: 
     }  # fmt: skip
     if transcript.ended not in BROKEN:
         twin = built.answer / "twin.duckdb"
+        if proposal:
+            verdict = verify(incident, proposal, built.pipeline, built.warehouse)
+            (out / "verdict.json").write_text(json.dumps(verdict.to_dict(), indent=2) + "\n")
+            result["verdict"] = verdict.result
         result["score"] = asdict(grade(proposal, built.truth, built.pipeline, built.warehouse, twin))
     (out / "score.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
@@ -91,6 +96,7 @@ def line(r: dict) -> str:
     mark = "RIGHT" if s["correct"] else "wrong"
     return (f"{r['model']:16} {r['fault']:24} {mark}  {r['ended']:12} said={s['outcome']:9} "
             f"cause={'yes' if s['root_cause_right'] else 'no':3} steps={r['steps']:2} {r['seconds']:.0f}s "
+            f"dbt={'n/a' if s['dbt_ok'] is None else 'ok' if s['dbt_ok'] else 'fail'} verifier={r.get('verdict', '-')} "
             f"{r['prompt_tokens'] + r['output_tokens']} tokens  {s['note']}")  # fmt: skip
 
 
