@@ -2,6 +2,14 @@
 
 Newest entry on top. One entry per meaningful unit of work, especially anything that broke.
 
+## 2026-12-25: M5, the held-out faults show what the verifier cannot do
+**Did**: Froze the verifier (tag `frozen-before-held-out`), wrote four new fault types, ran them once.
+**Result**: 1 of 207 wrong repairs accepted, 0 of 58 cheats, but also 0 of 13 right patches. Known fault types: 0 of 768 and 80 of 80.
+**Cause**: Two checks treat what the hospital sent as the truth. When the hospital is wrong and the data can still be repaired, they refuse
+the right repair.
+**Not fixed**: The rule was to publish and not tune. A second version needs a new held-out set.
+**Lesson**: A perfect score on faults I chose said little. And read the rows: one "detected" fault was really an unrelated false alarm.
+
 ## 2026-12-25: M4, a merge across two systems that survives being killed
 **Did**: Java control plane (Spring Boot, Temporal, Postgres), Python workers, approval API, and 19 crash cases. Before and after every
 merge step the process is halted with no clean-up. Each case ends with exactly one merge, or none, and a free lock.
