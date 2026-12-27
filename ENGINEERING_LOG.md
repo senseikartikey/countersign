@@ -15,6 +15,8 @@ common ancestor. My catalog had a history since the first day. **Fix**: The firs
 empty branch.
 **Issue 2**: The site answered 404 on every page, then on the diagrams only. Vercel had not recognised the framework, and it drops `.html` from addresses.
 **Fix**: Both are now written down in `console/vercel.json`.
+**Issue 3**: One CI run failed after a change to a single README link. The crash tests kill the control plane right after its last step, and then did not always
+notice that it was dead before the next case began. The system was right and its test had a race. **Fix**: Every case first makes sure the service is running.
 **Lesson**: "Works from a clean checkout" is a claim like any other. It was untested until today.
 
 ## 2026-12-25: The full agent run, and a new face for the site

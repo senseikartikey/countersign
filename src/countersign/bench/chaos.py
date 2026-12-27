@@ -71,6 +71,12 @@ def control_is_up(seconds: float = 60) -> None:
     raise TimeoutError("the control plane did not start")
 
 
+def revive(running: dict[str, Service]) -> None:
+    if running["control"].died():
+        running["control"].start()
+        control_is_up()
+
+
 def git(*args: str) -> str:
     return subprocess.run(
         ["git", "--git-dir", str(PIPELINE_REPO), *args], check=True, capture_output=True, text=True
@@ -121,6 +127,7 @@ def case(kind: str, target: str, running: dict[str, Service]) -> str:
     if kind == "reconcile fails":
         PLAN.write_text("")
         expected = "ROLLED_BACK"
+    revive(running)  # The case before may have crashed after its very last step, when nobody was looking any more.
     requests.post(client.URL, json=symptom, auth=client.VIEWER, timeout=10).raise_for_status()
 
     if kind == "kill":
@@ -134,9 +141,7 @@ def case(kind: str, target: str, running: dict[str, Service]) -> str:
     moved = tampered = False
     end = time.monotonic() + 400
     while time.monotonic() < end:
-        if running["control"].died():
-            running["control"].start()
-            control_is_up()
+        revive(running)
         with contextlib.suppress(requests.RequestException):
             now = client.get(incident)
             state, waiting = now["incident"]["state"], now["awaiting"]
@@ -158,9 +163,7 @@ def case(kind: str, target: str, running: dict[str, Service]) -> str:
     for _ in range(300):
         if lock_is_free():
             break
-        if running["control"].died():
-            running["control"].start()
-            control_is_up()
+        revive(running)
         time.sleep(0.2)
     code_merged, merges = git("rev-parse", "main") != before, data_merges(incident)
     assert state == expected, f"ended {state} ({now['incident']['detail']}), expected {expected}"
