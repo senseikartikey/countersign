@@ -16,3 +16,5 @@ next-env.d.ts
 spikes/m0/work/
 console/AGENTS.md
 console/CLAUDE.md
+.vercel
+.env*.local

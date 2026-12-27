@@ -1,0 +1,7 @@
+node_modules
+.next
+.next-console
+out
+scene
+*.tsbuildinfo
+.env*

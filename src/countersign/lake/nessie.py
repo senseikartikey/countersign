@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import requests
 
+# The commit id of a branch without any commit (`noAncestorHash` in Nessie's own configuration).
+NO_COMMITS = "2e1cfa82b035c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d"
+
 
 class CatalogError(RuntimeError):
     pass
@@ -47,14 +50,20 @@ class Nessie:
         """
         if (now := self.head(into)) != verified_base:
             raise BaseMoved(f"{into} is at {now[:12]}, but {verified_base[:12]} was verified")
-        self._call("POST", f"trees/{into}@{verified_base}/history/merge",
-                   json={"fromRefName": source, "fromHash": self.head(source)})  # fmt: skip
+        self._bring(source, into, verified_base)
         return self.head(into)
 
     def take_in(self, source: str, into: str) -> None:
         """Bring what is new on `source` into `into`, which nobody else may be writing to. Can be repeated."""
-        self._call("POST", f"trees/{into}@{self.head(into)}/history/merge",
-                   json={"fromRefName": source, "fromHash": self.head(source)})  # fmt: skip
+        self._bring(source, into, self.head(into))
+
+    def _bring(self, source: str, into: str, at: str) -> None:
+        new = self.head(source)
+        if at == NO_COMMITS:  # A new catalog: there is nothing to merge with, so the branch simply starts at `source`.
+            self._call("PUT", f"trees/{into}@{at}", params={"type": "BRANCH"},
+                       json={"type": "BRANCH", "name": source, "hash": new})  # fmt: skip
+            return
+        self._call("POST", f"trees/{into}@{at}/history/merge", json={"fromRefName": source, "fromHash": new})
 
     def reset(self, branch: str, to_hash: str) -> None:
         """Point `branch` back at an earlier commit."""

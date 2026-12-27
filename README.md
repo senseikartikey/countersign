@@ -2,6 +2,8 @@
 
 **An AI agent repairs data errors that no test notices. It is not allowed to approve its own work.**
 
+**[Open the site](https://countersign-lac-phi.vercel.app)**: read eleven recorded cases, sign them, and then see what was really wrong.
+
 The pipeline is green, and the report is wrong: a hospital reversed its urgency codes, or a payer list has a duplicate row. An agent finds the cause and
 writes a patch. A verifier that contains no AI rebuilds it from nothing and tries to prove it wrong. A person signs. Only then does it reach `main`.
 
@@ -62,3 +64,5 @@ Open http://localhost:3100/console and sign in as `approver` / `approver-dev`.
 [Decisions](docs/adr) · [Engineering log, mistakes included](ENGINEERING_LOG.md)
 
 The hospitals are invented and all data is simulated.
+
+[MIT licence](LICENSE). The pages in `console/public/diagrams` contain the viewer of [Archify](https://github.com/tt-a1i/archify) (Apache-2.0), with its notices inside.

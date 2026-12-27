@@ -8,6 +8,15 @@ The room is a three.js scene, path-traced on the GPU to pictures by `console/sce
 **Issue**: On a phone the menu and the room both stuck to the top of the screen, and the menu covered the room. **Fix**: On small screens only the room stays.
 **Choice**: Pictures instead of live 3D. The page needs no 3D engine, and the light is better than a phone could compute.
 
+## 2026-12-26: Published, and the first run on another machine
+**Did**: Public repository, MIT licence, public site on Vercel.
+**Issue 1**: The first CI run failed, and `make demo` would have failed for everyone but me. A new catalog has no commits, and Nessie cannot merge without a
+common ancestor. My catalog had a history since the first day. **Fix**: The first publish moves the empty branch instead of merging, and a test starts from an
+empty branch.
+**Issue 2**: The site answered 404 on every page, then on the diagrams only. Vercel had not recognised the framework, and it drops `.html` from addresses.
+**Fix**: Both are now written down in `console/vercel.json`.
+**Lesson**: "Works from a clean checkout" is a claim like any other. It was untested until today.
+
 ## 2026-12-25: The full agent run, and a new face for the site
 **Did**: 108 runs of gpt-oss:20b, unattended. Right in 39 of 96 scored runs; 38 wrong answers, none called proven, 23 of them passed to a person with a
 warning. New design for the site and the console: a three-part form, a walk through one real case, six diagrams drawn with Archify.

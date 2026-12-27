@@ -6,7 +6,7 @@ import pytest
 import requests
 
 from countersign.bench.grader import compare_gold
-from countersign.lake.nessie import BaseMoved, Nessie
+from countersign.lake.nessie import NO_COMMITS, BaseMoved, Nessie
 from countersign.lake.tables import connect, publish, snapshot
 from countersign.runner.dbt import run_dbt
 
@@ -52,6 +52,23 @@ def test_snapshot_build_publish_matches_the_twin(built, bench_root, branches):
     back.unlink(missing_ok=True)
     snapshot(nessie, trunk, back, schemas=("gold",))
     assert compare_gold(back, b.answer / "twin.duckdb").same
+
+
+def test_the_first_publish_ever_works(built, bench_root, branches):
+    """In a new catalog `main` has no commits, and Nessie cannot merge without a common ancestor."""
+    nessie, _ = branches
+    b, name = built("acuity_codes_reversed"), f"test-{uuid.uuid4().hex[:8]}"
+    empty = {"type": "BRANCH", "name": "main", "hash": NO_COMMITS}
+    nessie._call("POST", "trees", params={"name": name, "type": "BRANCH"}, json=empty)
+    try:
+        first = publish(nessie, name, b.answer / "twin.duckdb", schemas=("gold",))
+        assert first == nessie.head(name) != NO_COMMITS
+        back = bench_root / "first.duckdb"
+        back.unlink(missing_ok=True)
+        snapshot(nessie, name, back, schemas=("gold",))
+        assert compare_gold(back, b.answer / "twin.duckdb").same
+    finally:
+        nessie.delete(name)
 
 
 def test_merge_is_refused_once_the_target_moves(branches):
