@@ -2,6 +2,7 @@ import type { Changes, Incident, Packet, Proposal, Transcript, Verdict } from "@
 import { CHECKS, ENDED, OUTCOMES, RESULTS, STATUS, checkName, hospital, metric } from "@/lib/words";
 import { AgentSteps } from "./AgentSteps";
 import { Diff } from "./Diff";
+import { Prop } from "./Prop";
 import { SymptomChart } from "./SymptomChart";
 
 /** The parts of an incident, shared by the recorded cases and the live console. */
@@ -10,6 +11,7 @@ export function Investigation({ transcript, attempt, tries }: { transcript: Tran
   const minutes = transcript.seconds / 60;
   return (
     <section className="copy agent stage">
+      <Prop of="agent" />
       <h2>What the agent did{tries > 1 ? `, try ${attempt}` : ""}</h2>
       <p className="muted">
         {ENDED[transcript.ended] ?? transcript.ended} after {transcript.steps.length} steps and{" "}
@@ -65,6 +67,7 @@ const MEANS: Record<Verdict["result"], string> = {
 export function Verified({ verdict }: { verdict: Verdict }) {
   return (
     <section className="copy verifier stage">
+      <Prop of="verifier" />
       <h2>What the verifier found</h2>
       <p className="lede">{RESULTS[verdict.result]}. {MEANS[verdict.result]}</p>
       <ul className="checks">

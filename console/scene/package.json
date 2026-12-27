@@ -1,0 +1,15 @@
+{
+  "name": "countersign-scene",
+  "private": true,
+  "type": "module",
+  "description": "Renders the 3D room of the public site. Not needed to build the site: the pictures are in console/public/room.",
+  "scripts": { "render": "node render.mjs" },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0",
+    "three-gpu-pathtracer": "^0.0.31",
+    "three-mesh-bvh": "^0.10.1"
+  }
+}

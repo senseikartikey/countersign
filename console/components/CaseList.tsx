@@ -15,7 +15,7 @@ export function CaseList({ cases }: { cases: Replay[] }) {
       {cases.map((r) => (
         <li key={r.id}>
           <Link href={`/cases/${r.id}`}>
-            <div>
+            <div className="case-name">
               <h3>{headline(r.incident.symptom)}</h3>
               <p className="small muted">{days(r.incident.symptom)}</p>
             </div>

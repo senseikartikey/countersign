@@ -6,6 +6,7 @@ import { useLive } from "@/lib/live";
 import type { Details, Outcome, Transcript, Verdict } from "@/lib/types";
 import { FINAL, STATES, headline, signatures } from "@/lib/words";
 import { Head } from "../Head";
+import { Prop } from "../Prop";
 import { Signatures } from "../Signatures";
 import { Attempts } from "../Stages";
 
@@ -31,14 +32,14 @@ export function LiveIncident({ id, person }: Props) {
   const tries = data?.packet.proposals.length ?? 0;
   // An attempt that ran out of budget leaves a transcript but no proposal.
   const transcripts = useTranscripts(id, state === "ESCALATED" || state === "FAILED" ? Math.min(tries + 1, 2) : tries);
-  if (!data) return <p className={`wrap page-body ${problem ? "error" : "muted"}`} role="status">{problem || "Loading"}</p>;
+  if (!data) return <p className={`pad sec ${problem ? "error" : "muted"}`} role="status">{problem || "Loading"}</p>;
   const { incident, packet, awaiting } = data;
   const verdict = packet.verdicts.at(-1);
 
   return (
     <>
       <Head title={headline(incident.symptom)}><p>{incident.symptom.summary}</p><p className="small"><Link href="/console">All incidents</Link></p></Head>
-      <div className="wrap page-body sheets">
+      <div className="sheets">
       {problem && <p className="error" role="status">{problem}</p>}
       <section className="copy stage">
         <p className="lede" role="status">
@@ -96,6 +97,7 @@ function Decide({ id, binding, result, outcome, person, done }: { id: string; bi
 
   return (
     <section className="copy person stage">
+      <Prop of="person" />
       <h2>Your decision</h2>
       <p className="lede">{result === "INCONCLUSIVE" && "The verifier could not settle this, so check it yourself first. "}{APPROVING[outcome]}</p>
       {person.canDecide ? (

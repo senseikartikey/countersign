@@ -7,13 +7,13 @@ import { FINAL, STATES, days, headline } from "@/lib/words";
 
 export function Queue() {
   const { data, problem } = useLive<Incident[]>("/console/api/incidents");
-  if (!data) return <p className={problem ? "error" : "muted"} role="status">{problem || "Loading"}</p>;
+  if (!data) return <p className={`pad sec ${problem ? "error" : "muted"}`} role="status">{problem || "Loading"}</p>;
   const waiting = data.filter((i) => i.state === "AWAITING_APPROVAL");
   const running = data.filter((i) => !FINAL.includes(i.state) && i.state !== "AWAITING_APPROVAL");
   const done = data.filter((i) => FINAL.includes(i.state));
   return (
     <>
-      {problem && <p className="error" role="status" style={{ marginBottom: 20 }}>{problem}</p>}
+      {problem && <p className="error pad sec" role="status">{problem}</p>}
       <Group title="Needs your decision" items={waiting} empty="Nothing is waiting for you." />
       <Group title="In progress" items={running} empty="Nothing is running." />
       <Group title="Finished" items={done} empty="Nothing has finished yet." />
@@ -23,10 +23,10 @@ export function Queue() {
 
 function Group({ title, items, empty }: { title: string; items: Incident[]; empty: string }) {
   return (
-    <section style={{ marginTop: 0, marginBottom: 48 }}>
-      <h2 style={{ marginBottom: 14 }}>{title}</h2>
-      {items.length === 0 ? <p className="muted">{empty}</p> : (
-        <ul className="cases">
+    <section className="sec">
+      <div className="sec-head pad"><h2>{title}</h2></div>
+      {items.length === 0 ? <p className="muted pad">{empty}</p> : (
+        <ul className="cases panel">
           {items.map((i) => (
             <li key={i.id}>
               <Link href={`/console/${i.id}`}>

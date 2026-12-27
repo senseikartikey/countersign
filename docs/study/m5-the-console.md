@@ -38,8 +38,10 @@ the model got three right. Every other run is in `docs/results/agent-gpt-oss-20b
 **Did the verifier stop all the wrong answers?** It called none of the 38 proven. But it refused only 15. The other 23 go to a person with a warning, and
 a tired person could approve one. That is why the warning, and not only the verdict, is on the screen where they sign.
 
-**Why does it look like a paper form?** The product is about who may sign what. Each signer has one copy: white for the agent, yellow for the
-verifier, pink for the person. The same colours mean the same signer in every page and diagram. The scroll through one case was inspired by Rasa's
-Orchestrator page; the diagrams are drawn with Archify from `console/diagrams/*.json`.
+**Why a 3D room?** Because "who may touch what" is easier to see than to read. Each part of the system is a thing in a hospital data room: the agent is an
+arm that can only reach a glass box with a copy in it, the verifier is a gate, the decision is a desk with an empty chair. Orange is the agent, lime the verifier
+and mint the person, on every page and in every diagram. The room is code (`console/scene/room.js`) and is path-traced to pictures ahead of time, so a visitor
+downloads no 3D engine and it works without JavaScript. The layout follows congrue.ai, found on One Page Love; the room, words and drawings are ours. The
+diagrams are drawn with Archify from `console/diagrams/*.json`.
 
 **Can the home page quote something the model never said?** No. The build looks each quote up in the recording and fails if it is not there.

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Replay } from "@/lib/types";
 import type { Signature } from "@/lib/words";
+import { Prop } from "./Prop";
 import { Signatures } from "./Signatures";
 import { SymptomChart } from "./SymptomChart";
 
@@ -27,6 +28,7 @@ export function YouDecide({ replay: r, signs, next }: { replay: Replay; signs: S
 
   return (
     <section className="copy person stage" id="decide">
+      <Prop of="person" />
       <h2>{open ? "You decide" : "Nothing to decide"}</h2>
       {open ? (
         <p className="lede">

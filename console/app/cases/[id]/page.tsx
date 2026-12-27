@@ -21,8 +21,8 @@ export default async function Case({ params }: Props) {
   const ids = caseIds();
   return (
     <>
-      <Head title={headline(r.incident.symptom)}>Every test in the pipeline passes, but the detector raised an alert.</Head>
-      <div className="wrap page-body sheets">
+      <Head title={headline(r.incident.symptom)} prop="detector">Every test in the pipeline passes, but the detector raised an alert.</Head>
+      <div className="sheets">
       <section className="copy stage">
         <blockquote className="lede">{r.incident.symptom.summary}</blockquote>
         <SymptomChart changes={r.answer.changes} symptom={r.incident.symptom} show={["before"]} />

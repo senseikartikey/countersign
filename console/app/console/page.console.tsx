@@ -11,10 +11,10 @@ export default async function Console() {
   if (!session) redirect("/console/sign-in");
   return (
     <>
-      <Head title="Incidents">
+      <Head title="Incidents" prop="detector">
         <form action={leave} className="row small"><span>Signed in as {session.person.name}</span><button className="text-button">Sign out</button></form>
       </Head>
-      <div className="wrap page-body"><Queue /></div>
+      <Queue />
     </>
   );
 }

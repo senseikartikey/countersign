@@ -116,3 +116,7 @@ export type AgentRow = {
   medianSeconds: number;
   gates: Record<GateName, { right: number; wrong: number }>;
 };
+
+/** The seven places in the 3D room of the public site, and where the label of each one hangs, in percent of the picture. */
+export type Station = "detector" | "agent" | "sandbox" | "verifier" | "records" | "person" | "main";
+export type Spots = Record<Station, [number, number]>;

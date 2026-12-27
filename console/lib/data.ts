@@ -1,7 +1,7 @@
 import "server-only";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import type { AgentRow, Benchmark, Replay } from "./types";
+import type { AgentRow, Benchmark, Replay, Spots } from "./types";
 
 /** Written by `python -m countersign.bench.export`. Read once, while the pages are being built. */
 const DATA = join(process.cwd(), "data");
@@ -12,6 +12,9 @@ export const agents = () => read<AgentRow[]>("agents.json");
 export const caseIds = () => readdirSync(join(DATA, "replays")).map((f) => f.replace(".json", "")).sort();
 export const replay = (id: string) => read<Replay>(join("replays", `${id}.json`));
 export const replays = () => caseIds().map(replay);
+
+/** Where the labels hang in the 3D room. Written by scene/render.mjs. */
+export const spots = () => read<Spots>("room.json");
 
 /** Drawings made by diagrams/build.mjs. They are ours, so they may go into the page as they are. */
 export const diagram = (name: string) => readFileSync(join(DATA, "diagrams", `${name}.svg`), "utf8");

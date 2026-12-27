@@ -12,11 +12,12 @@ export function Nav() {
   const path = usePathname();
   return (
     <header className="top">
-      <div className="wrap">
-        <Link href="/" className="brand">Countersign</Link>
+      <div className="frame pad">
+        <Link href="/" className="brand">countersign</Link>
         <nav aria-label="Main">
           {PAGES.map(([href, name]) => <Link key={href} href={href} aria-current={path.startsWith(href) ? "page" : undefined}>{name}</Link>)}
         </nav>
+        <Link className="button" href="/#sign">Sign a case</Link>
       </div>
     </header>
   );
